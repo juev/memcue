@@ -59,13 +59,14 @@ not yet run for long in daily work.
 
 ## Compatibility
 
-This release candidate is `0.41.1`; the fact-base schema is **9**. Upgrading from 0.40.11 keeps existing fact history,
+This release candidate is `0.41.2`; the fact-base schema is **9**. Upgrading from 0.40.11 keeps existing fact history,
 but older writers can lose the new retirement reason. Stop external Dream schedules, back up the base, and update
 the sync server before replicas and writers. See [Removing Dream](#removing-dream) for rollout and rollback risks.
 All versioned plugin manifests carry the same release version.
 
 | memcue | schema | Claude Code plugin | DSH plugin | Hermes plugin |
 |---|---|---|---|---|
+| 0.41.2 | 9 | 0.41.2 | 0.41.2 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.2 (`hermes-agent` >=0.17.0) |
 | 0.41.1 | 9 | 0.41.1 | 0.41.1 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.1 (`hermes-agent` >=0.17.0) |
 | 0.41.0 | 9 | 0.41.0 | 0.41.0 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.0 (`hermes-agent` >=0.17.0) |
 | 0.40.11 | 9 | 0.40.11 | 0.40.11 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.40.11 (`hermes-agent` >=0.17.0) |
@@ -338,6 +339,13 @@ fact's `scope`, so a fact from the shelf can be told from the rest, and prints o
 included (#453); the Hermes and DSH plugins read both it and the bare array of an older binary.
 
 ## Upgrade
+
+### 0.41.2: clearer CLI help and more reliable tests
+
+- Search help distinguishes numeric IP:port terms from standalone ports (#843).
+- History and migration help describe current-version-only retention on remote backends (#844).
+- Helper socket fixtures work with long Linux temporary paths, and the PostgreSQL stale-write regression checks the current row (#845, #846).
+- No schema or runtime behavior changes; upgrading from 0.41.1 requires no migration.
 
 ### 0.41.1: consistent recall and safer Hermes context
 
