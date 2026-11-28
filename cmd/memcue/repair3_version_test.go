@@ -3,9 +3,10 @@ package main
 import (
 	"bytes"
 	"errors"
-	"github.com/juev/memcue/internal/store"
 	"os"
 	"testing"
+
+	"github.com/juev/memcue/internal/store"
 )
 
 func TestRepair3CLIObservedVersion(t *testing.T) {
@@ -34,7 +35,7 @@ func TestRepair3CLIObservedVersion(t *testing.T) {
 		t.Errorf("stale CLI retire: %v", e)
 	}
 	h, e := s.History(f.ID)
-	if e != nil || len(h) != 2 {
-		t.Fatalf("stale CLI appended: %d %v", len(h), e)
+	if e != nil || len(h) != 1 || h[0].Version != 2 || h[0].Content != "Synthetic CLI updated orchard" || h[0].Status != store.Active {
+		t.Fatalf("stale CLI operations changed the current fact: %+v %v", h, e)
 	}
 }

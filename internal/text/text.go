@@ -1,8 +1,8 @@
 // Package text turns notes and prompts into the stems memcue indexes and matches.
 //
-// FTS5 has no Russian stemmer, so stems are computed here and stored pre-tokenized. Bare numbers, versions, ports
-// and addresses become one exact term each, so "Go 1.27" never matches notes about other versions; with
-// MEMCUE_NUMBER_TERMS=0 they are dropped instead. An uppercase ticket key such as PROJ-1234, #123 or !45 is kept as
+// FTS5 has no Russian stemmer, so stems are computed here and stored pre-tokenized. Versions, dates, numeric addresses
+// and numeric IP:port pairs become exact terms; standalone decimal numbers do not. MEMCUE_NUMBER_TERMS=0 drops the
+// numeric terms. An uppercase ticket key such as PROJ-1234, #123 or !45 is kept as
 // one exact term, because a ticket is a precise anchor and losing its number loses the fact. A versioned name such as
 // PostgreSQL-16 is not a ticket: its word stays an ordinary word next to the number.
 package text
@@ -26,7 +26,7 @@ var (
 	reTicket = regexp.MustCompile(`\b[A-Z][A-Z0-9]*-\d+\b|#\d+|!\d+`)
 	// Ticket terms carry a tk prefix and always end in a digit; ordinary identifiers such as s3 and k8s do not.
 	reTicketTerm = regexp.MustCompile(`^tk(?:h|b)?[a-z0-9]*\d+$`)
-	// reNumberWord is the part of reNumeric that becomes a numeric term: a version, a date, a port or an address
+	// reNumberWord is the part of reNumeric that becomes a numeric term: a version, a date or a numeric address
 	// after a boundary. A ticket (#123) leaves the text before reNumeric runs and never gives one, so it is not
 	// here; neither is a number inside a word (PostgreSQL-16, gpt-6.1-sol), which has no boundary before it.
 	reNumberWord = regexp.MustCompile(`(?:^|[\s(\[{"'@:/])[vV]?\d+(?:[.\-:/]\d+)+\b`)
@@ -123,7 +123,7 @@ func isCyrillic(r rune) bool { return r >= 'а' && r <= 'я' }
 // Version 2 gives a term to a number after ":" or "/": an image tag (vmalert:v1.106.1), a path (gradle/9.8.1/).
 const NumberTermsVersion = 2
 
-// NumbersEnabled reports whether bare numbers, versions, ports and addresses are indexed as one exact term
+// NumbersEnabled reports whether versions, dates and numeric addresses (with or without a port) are indexed as one exact term
 // instead of being dropped. On by default: the term is exact ("nm1x27" never matches "nm1x20"), so it can only add
 // candidates and rank the prompt's own version above the others. MEMCUE_NUMBER_TERMS=0 (or false, off, no) keeps
 // the word-only index of the releases before it.
@@ -162,7 +162,7 @@ func wordParts(s string) ([]string, []string, []string) {
 	return out, tickets, nums
 }
 
-// numberTerm normalizes a version, date, port or address into one FTS token: the "nm" prefix keeps it apart from
+// numberTerm normalizes a version, date or numeric address into one FTS token: the "nm" prefix keeps it apart from
 // an ordinary word or a ticket, and every separator becomes "x", so the unicode61 tokenizer cannot split it. The
 // boundary character the regexp swallowed (space, paren, quote, the @ of dig @1.1.1.1) is dropped first.
 func numberTerm(s string) string {

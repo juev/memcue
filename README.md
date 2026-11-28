@@ -36,8 +36,9 @@ takes about 10 ms per query. A fact keeps where and when it was learnt and where
 every repository are searched: what you learnt in one project is found in another. On equal scores a fact of the
 current host comes first, then one learnt in the session's project, then a global one; no fact is excluded, because
 working on a server from a laptop is normal. An uppercase
-ticket key such as `PROJ-1234`, `#123` or `!45` is kept as one exact term, so a query naming it finds that ticket
-and not another number; bare numbers, ports and versions are still left out of the index. A versioned name such as
+ticket key such as `PROJ-1234`, `#123` or `!45` is kept as one exact term. Versions (`v8.16.43`), dates
+(`2026-10-19`), numeric addresses and numeric IP:port pairs (`192.0.2.8:48131`) are exact terms by default.
+A standalone number (`48131`) or the port in `localhost:48131` is not an exact term. A versioned name such as
 `PostgreSQL-16` is not a ticket: it keeps `PostgreSQL` and drops `16`.
 
 The base can live in a git repository and be synced between machines; memcue ships a merge driver for it. Or one
@@ -1503,7 +1504,7 @@ Only explicit note migration calls a model. Search and direct writes make no inf
 | `MEMCUE_HOST` | name of this machine for fact scope and the search tie-break; set it where the host name is unstable, such as a container | `os.Hostname()` |
 | `MEMCUE_SEARCH_LOG` | `1` logs every search and the facts it found; the log keeps the query | off |
 | `MEMCUE_CALLER` | name of the hook or plugin that runs a search, recorded as `caller` in `search.log` | unset |
-| `MEMCUE_NUMBER_TERMS` | versions, dates, ports and addresses are indexed as one exact term (`1.27` becomes `nm1x27`, which never matches `1.20`), so a query that names a version finds the fact naming it: 0 of 11 version-shaped prompts before, 10 of 11 after, no change on 26 ordinary questions ([docs/research/number-terms-2026-10.md](docs/research/number-terms-2026-10.md)); `0` keeps the old word-only index, and a base indexed word-only is rebuilt on the first open without it | on |
+| `MEMCUE_NUMBER_TERMS` | versions, dates, numeric addresses and numeric IP:port pairs are indexed as exact terms (`1.27` never matches `1.20` as a numeric term); a standalone port or a port after a hostname is not an exact term. `0` keeps the old word-only index, and a base indexed word-only is rebuilt on the first open without it. See [the measurement](docs/research/number-terms-2026-10.md). | on |
 | `MEMCUE_EVENT_TTL_DAYS` | days a fact of `kind: event` stays recalled; `0` keeps event facts without an expiry | `7` |
 | `MEMCUE_MEMORY_DIR` | directory of the built-in memory notes `memcue notes` reads | `$CLAUDE_CONFIG_DIR/memory` |
 | `XDG_STATE_HOME` | where `memcue/search.log` is kept | `~/.local/state` |

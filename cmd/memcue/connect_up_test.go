@@ -4,16 +4,43 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"github.com/juev/memcue/internal/tailnet"
+	"fmt"
 	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/juev/memcue/internal/tailnet"
 )
+
+func listenFixtureHelper(t *testing.T, dir string) net.Listener {
+	t.Helper()
+	path := filepath.Join(dir, "helper.sock")
+	bind := path
+	if runtime.GOOS == "linux" && len(path) >= 104 {
+		// Match the production helper's short spelling without changing its physical socket location.
+		f, err := os.Open(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = f.Close() })
+		bind = fmt.Sprintf("/proc/self/fd/%d/helper.sock", f.Fd())
+	}
+	l, err := net.Listen("unix", bind)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(path, 0o600); err != nil {
+		_ = l.Close()
+		t.Fatal(err)
+	}
+	return l
+}
 
 // This fixture implements only private administration IPC, not a tailnet or DB.
 func connectUpFixture(t *testing.T, state string, delay ...time.Duration) (string, func() []string) {
@@ -38,13 +65,7 @@ func connectUpStates(t *testing.T, states []string, delay ...time.Duration) (str
 	if err := os.WriteFile(filepath.Join(dir, "profile.json"), []byte(profile), 0600); err != nil {
 		t.Fatal(err)
 	}
-	l, err := net.Listen("unix", filepath.Join(dir, "helper.sock"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Chmod(filepath.Join(dir, "helper.sock"), 0600); err != nil {
-		t.Fatal(err)
-	}
+	l := listenFixtureHelper(t, dir)
 	var mu sync.Mutex
 	var ops []string
 	statuses := 0

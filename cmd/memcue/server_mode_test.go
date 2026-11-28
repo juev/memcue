@@ -3,7 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
-	"net"
+
 	"os"
 	"path/filepath"
 	"slices"
@@ -70,13 +70,7 @@ func fakeHelper(t *testing.T, identity string, reply map[string]any) func() []st
 	if err := os.WriteFile(filepath.Join(identity, "profile.json"), []byte(serverProfile), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	l, err := net.Listen("unix", filepath.Join(identity, "helper.sock"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Chmod(filepath.Join(identity, "helper.sock"), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	l := listenFixtureHelper(t, identity)
 	var mu sync.Mutex
 	var ops []string
 	done := make(chan struct{})

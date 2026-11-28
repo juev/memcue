@@ -101,11 +101,11 @@ commands:
   retire    take a fact out of recall: memcue retire -reason REASON ID
   reopen    bring a retired fact back as it was before the retire: memcue reopen ID
   connect   explicit tailnet lifecycle: up [-bootstrap] | status | serve [-bootstrap] [-log path] | login | off
-  history   immutable fact versions: memcue history [-json] ID
+  history   stored fact versions: memcue history [-json] ID (only the current version on server replicas and PostgreSQL)
   facts     list the active facts
   reindex   rebuild the search index from the live facts: memcue reindex [-dry-run] [-json]
   notes     which entries of the built-in memory note files are already facts, read-only: memcue notes [-dir DIR] [-json] [-min-share F]
-  migrate   turn built-in memory notes into facts: memcue migrate [-dry-run] [-list] [-all] [-j N] [NOTE.md...]; move facts onto project keys: memcue migrate -repos [-apply] [-root DIR]... [OLD=NEW...]; move the base to a text history: memcue migrate -text; copy the whole history into an empty PostgreSQL base: memcue migrate -postgres [-apply]; load the base into an empty memcue server: memcue migrate -server [-apply]
+  migrate   turn built-in memory notes into facts: memcue migrate [-dry-run] [-list] [-all] [-j N] [NOTE.md...]; move facts onto project keys: memcue migrate -repos [-apply] [-root DIR]... [OLD=NEW...]; move the base to a text history: memcue migrate -text; copy the latest version of each fact into an empty PostgreSQL base: memcue migrate -postgres [-apply]; load the latest versions into an empty memcue server: memcue migrate -server [-apply]
   import    store the facts of migrate -dry-run output: memcue import FILE.json...
   merge     git merge driver: memcue merge BASE OURS THEIRS
   dump      git textconv: memcue dump FILE
@@ -127,7 +127,8 @@ environment:
                   home directory, and a missing file leaves claude -p on its own login
   MEMCUE_SEARCH_LOG 1 logs every search and the facts it found (search.log in the state directory; holds the query)
   MEMCUE_CALLER   name of the hook or plugin that runs a search, recorded in search.log
-  MEMCUE_NUMBER_TERMS  versions, dates, ports and addresses are exact search terms by default; 0 turns that off
+  MEMCUE_NUMBER_TERMS  versions, dates, numeric addresses and numeric IP:port pairs (e.g. 192.0.2.8:48131) are exact
+                       search terms by default, not standalone port numbers or ports after a hostname; 0 turns that off
   MEMCUE_EVENT_TTL_DAYS  days a fact of kind event stays recalled (default 7; 0 keeps it without an expiry)
   MEMCUE_MEMORY_DIR  directory of the built-in memory notes memcue notes reads by default
 `
