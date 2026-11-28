@@ -58,6 +58,18 @@ func seed(t *testing.T) {
 
 const gradlePrompt = "Как запустить gradle без make, какой JAVA_HOME нужен для JDK?"
 
+func TestHelpQualifiesRemoteHistory(t *testing.T) {
+	if !strings.Contains(usage, "only the current version on server replicas and PostgreSQL") {
+		t.Fatal("history help must distinguish remote retention from local history")
+	}
+}
+
+func TestHelpQualifiesExactPortTerms(t *testing.T) {
+	if !strings.Contains(usage, "numeric IP:port pairs") || !strings.Contains(usage, "not standalone port numbers") {
+		t.Fatal("numeric search help must distinguish IP:port from a standalone port")
+	}
+}
+
 // gitRepo makes path a repository whose origin is git@example.com:team/<basename>.git, so its project key is
 // example.com/team/<basename> (#343): the key comes from the remote, not from the directory.
 func gitRepo(t *testing.T, path string) string {

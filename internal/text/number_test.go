@@ -45,7 +45,7 @@ func TestNumberTermsByDefault(t *testing.T) {
 	if got := Terms("vmalert:v1.106.1"); !slices.Equal(got, []string{"vmalert", "nmv1x106x1"}) {
 		t.Errorf("Terms(vmalert:v1.106.1) = %q", got)
 	}
-	// The forms the boundary had before keep their term: a time, an address with its port, a bare port.
+	// A time and a numeric address with its port each keep one term.
 	for in, want := range map[string]string{"в 16:00": "nm16x00", "127.0.0.1:8080": "nm127x0x0x1x8080"} {
 		if got := Stems(in); !slices.Contains(got, want) {
 			t.Errorf("Stems(%q) = %q, want %q", in, got, want)
@@ -53,6 +53,9 @@ func TestNumberTermsByDefault(t *testing.T) {
 	}
 	if got := Stems("localhost:8080"); slices.ContainsFunc(got, IsNumberTerm) {
 		t.Errorf("Stems(localhost:8080) = %q, a bare port gives no term", got)
+	}
+	if got := Terms("8080"); len(got) != 0 {
+		t.Errorf("Terms(8080) = %q, a standalone port gives no term", got)
 	}
 	// The word next to the version still stems as usual.
 	if got := Terms("Go 1.27"); !slices.Equal(got, []string{"go", "nm1x27"}) {
