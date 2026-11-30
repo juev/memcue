@@ -29,6 +29,37 @@ func TestAddRefusesAgentState(t *testing.T) {
 	}
 }
 
+func TestAddSeparatesYAMLSettingSnapshotsFromContracts(t *testing.T) {
+	env(t)
+	const provider = "In the sample container, the active memory provider is configured by the key `provider: example` in `config.yaml` (line 530)."
+	const stateDir = "In the sample container the memory provider uses `state_dir: /opt/example/state`."
+	for _, tc := range []struct {
+		name, text, want string
+		args             []string
+	}{
+		{"provider snapshot", provider, "config value", []string{"-source", "agent", "-kind", "environment"}},
+		{"state directory snapshot", stateDir, "config value", []string{"-source", "agent"}},
+		{"version", "The ExampleSvc installed version is v2.4.7.", "version", []string{"-kind", "environment"}},
+		{"executable path", "In the sample container the memory provider uses `binary: /opt/example/bin/example`.", "path", []string{"-kind", "environment"}},
+		{"verified pitfall", "ExampleSvc rejects a blank scope on v2.4.7; pass an explicit scope instead.", "", []string{"-kind", "pitfall", "-source", "tool"}},
+		{"configuration contract", "The ExampleSvc memory provider uses `state_dir: /opt/example/state` as a documented example; the path must be writable.", "", []string{"-kind", "environment"}},
+		{"mixed observation and contract", strings.TrimSuffix(stateDir, ".") + "; a relative value resolves against the configuration directory.", "", []string{"-kind", "environment"}},
+		{"user statement", provider, "", []string{"-source", "user", "-kind", "environment"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out bytes.Buffer
+			err := runAdd(append(tc.args, "-scope", "global", "--", tc.text), &out)
+			if tc.want != "" {
+				if err == nil || !strings.Contains(err.Error(), "installation state ("+tc.want+")") || out.Len() != 0 {
+					t.Fatalf("got err=%v, stdout=%q; want only a %s refusal", err, &out, tc.want)
+				}
+			} else if err != nil || strings.TrimSpace(out.String()) == "" {
+				t.Fatalf("got err=%v, stdout=%q; want a saved fact", err, &out)
+			}
+		})
+	}
+}
+
 // A shelf fact says what an outside source states about another system, so the agent's finding of a config default
 // goes on the shelf, while the same text in an ordinary place is still installation state (#565). Hermes and DSH pass
 // their shelf parameter as -shelf.
