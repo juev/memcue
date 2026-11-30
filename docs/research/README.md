@@ -65,6 +65,7 @@ a source link is not a downloadable copy of the private evidence.
 | [Raw session history after an empty memcue search: a local first stage, November 2026 (#602)](history-fallback-602-2026-11.md) |
 | [Raw session history after an empty memcue search: the Mac stage, November 2026 (#602)](history-fallback-602-mac-2026-11.md) |
 | [Installation state is not a fact: the rule at extraction and in vet, October 2026](installation-state-426-2026-10.md) |
+| [Active YAML settings are installation state (#850)](yaml-setting-snapshots-850.md) |
 | [Memory against no memory, on real prompts, November 2026 (#636)](memory-baseline-636-2026-11.md) |
 | [How other agent memories work, and what memcue should take, October 2026](other-memories-2026-10.md) |
 | [A pitfall found by running something: S06 and one more line, October 2026 (#566)](pitfall-capture-566-2026-10.md) |

@@ -1,5 +1,5 @@
 // Package vet tells installation state from knowledge: the check add runs on a fact the agent writes itself (#475,
-// #494). A version, the path of a binary, a config default, the size of a base or the moment of a restart is read by a
+// #494). A version, the path of a binary, a config value, the size of a base or the moment of a restart is read by a
 // command and stale after the next release or restart, so it is not stored; a rule, a decision or a pitfall that only
 // names such a value is.
 package vet
@@ -27,6 +27,10 @@ var (
 	placeWord = regexp.MustCompile(`лежит|лежат|находится|хранится|пут[ьи]|path|stored`)
 	// defaultWord marks a config default.
 	defaultWord = regexp.MustCompile(`по умолчанию|by default|default`)
+	// shortcut: match standalone deployment snapshots with inline YAML scalars; extend only for reproduced forms that preserve configuration contracts.
+	configValue = regexp.MustCompile("^in (?:the|this) [a-z0-9 _.-]*?(?:container|installation),? the (?:" +
+		"active [a-z0-9 _.-]+ is configured by the key `[a-z_][a-z0-9_-]*: [a-z0-9_./-]+` in `[a-z0-9_./-]+\\.ya?ml`(?: \\(line [0-9]+\\))?|" +
+		"[a-z0-9 _.-]+ provider uses `[a-z_][a-z0-9_-]*: [a-z0-9_./-]+`)\\.?$")
 	// configKey is a dotted key such as memory.memcue.search_facts; a file name such as config.yaml is filtered out by
 	// the caller.
 	configKey = regexp.MustCompile(`[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)+`)
@@ -62,7 +66,7 @@ func State(f store.Fact) string {
 		// A pitfall names a wrapper's path or a config key as its cause, so only a version and a moment are state in
 		// one: on a live base the path and size signals took two real pitfalls of six they fired on.
 		switch part {
-		case "path", "config default", "size":
+		case "path", "config default", "config value", "size":
 			return ""
 		}
 	}
@@ -83,13 +87,12 @@ func stateKind(f store.Fact) bool {
 }
 
 // installationState reports whether a fact only records the state of an installation: the version of something
-// installed, the path of a binary or a wrapper, the variables a wrapper exports, a config default, the size and
+// installed, the path of a binary or a wrapper, the variables a wrapper exports, a config value, the size and
 // the fact count of a base, or the moment of a process or a file — a restart time or PID, a line count, an mtime
 // (#475). A command reads each of these (#426), and the stored copy is stale after the next release or restart; a
 // rule, a decision or a pitfall that merely names a version is not this.
 //
-// It names the part found — version, path, config default, size, restart, line count or mtime — or returns "" when
-// there is none. When in doubt it returns "": a wrong refusal loses knowledge.
+// It names the part found or returns "" when there is none. When in doubt it returns "": a wrong refusal loses knowledge.
 func installationState(c store.Fact) string {
 	s := strings.ToLower(c.Content)
 	switch {
@@ -99,6 +102,8 @@ func installationState(c store.Fact) string {
 		return "path"
 	case near(s, configKey, defaultWord, isConfigKey):
 		return "config default"
+	case configValue.MatchString(strings.TrimSpace(s)):
+		return "config value"
 	case baseSize.MatchString(s):
 		return "size"
 	case near(s, clock, restartWord, nil) || near(s, pid, restartWord, nil):
