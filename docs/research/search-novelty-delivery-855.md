@@ -16,7 +16,18 @@ The real Hermes Agent 0.23.5 used the memcue provider and sent Chat Completions 
 
 Local preflight failures were in the fixture: resolving the Hermes interpreter symlink exited its venv; a JSON-only endpoint did not meet the streaming request; an empty Hermes toolset did not expose the provider tool. The successful checks use the venv interpreter path, handle the actual stream shape, require the tool in the advertised set, and assert complete bodies in linked receipts. Neither wire check calls an inference provider.
 
-**Consequence:** prefer deriving already-known versions from complete, still-present tool results where the integration can inspect them. For a CLI host, a propagated key is only a namespace; do not use it to suppress facts until the integration has a conservative result acknowledgment and context invalidation policy. Keep stateless fallback.
+### Native lifecycle follow-up
+
+| Test | Complete matching receipts before → after the boundary |
+|---|---|
+| Hermes manual compaction | 2 → 1 |
+| Claude Code restart with `--resume` | 1 → 1 |
+
+Hermes used the shared native manual compaction path with a scripted summarizer and synthetic history long enough to compact. The harness required a committed result and verified the summary and surviving tool-call ID on the next outbound request. The initial assumption that both receipts would disappear was wrong: the first complete receipt remained, while the second did not. This is not evidence about automatic compaction or how a real summarizer would rewrite the fact. The released Claude Code client restarted, emitted a new `SessionStart` and `UserPromptSubmit` for the same UUID, and sent the previous full receipt and the shortened receipt in its very first resumed request. The shortened receipt still did not contain a complete fact. The lifecycle wire tests still use a scripted loopback endpoint; neither is an inference test.
+
+A separate native route check ran Claude Code 2.1.301 against DeepSeek's Anthropic-compatible endpoint with the explicit `deepseek-flash` model, `--bare`, no callable tools and a disposable home. A one-turn smoke returned the exact marker. In a two-invocation test with a different synthetic prompt, a fresh process using `--resume` returned the exact code from the first user turn, with the same session UUID and the same reported model. This checks the route and text retention, not hook or tool-result behavior with DeepSeek. No shared Claude configuration or credentials were modified.
+
+**Consequence:** prefer deriving already-known versions from complete, still-present tool results where the integration can inspect them. Compaction can remove only some receipts, while resuming can retain them. A generation reset is conservative but may repeat facts; a session-wide seen set may hide them. For a CLI host, a propagated key is only a namespace; do not suppress facts until the integration has a conservative result acknowledgment and invalidation policy. Keep stateless fallback.
 
 ## Paired model pilot
 
@@ -45,7 +56,7 @@ In a separate two-case [diagnostic](scripts/search_novelty_retry_855.py), both a
 | Required code below top 2 | Repeats both earlier results → `UNKNOWN` | Delivers the previously unseen code → `INDIGO` (correct) |
 | Required code already visible | Repeats the earlier code → `HEATHER` (correct) | `exhausted` → `HEATHER` (correct, read from the prior result) |
 
-The final requests used 267 vs 259 and 214 vs 206 provider-reported input tokens, respectively. One positive example and one retention control establish a possible benefit, not a population estimate. Keep this candidate for testing, but do not change defaults based on two controlled cases. Remaining gates are actual answer quality on natural retries and complete-result visibility across ordinary compaction/resume. PostgreSQL, server replicas and additional agents are not qualified.
+The final requests used 267 vs 259 and 214 vs 206 provider-reported input tokens, respectively. One positive example and one retention control establish a possible benefit, not a population estimate. Keep this candidate for testing, but do not change defaults based on two controlled cases. Remaining gates include answer quality on natural retries, automatic compaction, and a delivery acknowledgment mechanism that works on a shipping launcher. PostgreSQL, server replicas and additional agents are not qualified.
 
 ## Reproduce the native wire check
 
@@ -56,6 +67,8 @@ python3 -I docs/research/scripts/search_novelty_wire_855.py hermes "$SCRATCH/mem
   --hermes-core "$HERMES_SOURCE" --scratch "$SCRATCH"
 python3 -I docs/research/scripts/search_novelty_wire_855.py claude "$SCRATCH/memcue" "$CLAUDE_EXECUTABLE" \
   --scratch "$SCRATCH"
+# Add --compact to the Hermes command for manual compaction,
+# or --resume to the Claude command for a native restart and resume.
 ```
 
 Use the native Claude executable, not a login wrapper. The shell launcher is a fixture; the shipping Claude plugin and other transports were not altered or qualified by this run.

@@ -16,7 +16,7 @@ QUERY = 'deliveryglyph'
 HOSTS = ('hermes', 'claude')
 
 
-def hermes_client(root, repo, url, binary, core):
+def hermes_client(root, repo, url, binary, core, compact):
     sys.path.insert(0, core)
     shutil.copytree(repo / 'plugins/hermes/memcue', root / 'plugins/memcue')
     (root / 'config.yaml').write_text('memory:\n  provider: memcue\n  memory_enabled: false\n'
@@ -34,14 +34,29 @@ def hermes_client(root, repo, url, binary, core):
             'memory', 'memcue_search', 'memcue_add', 'memcue_retire', 'memcue_correct'}, tools
         result = agent.run_conversation('Run the delivery fixture.')
         assert result.get('final_response') == 'fixture complete', result.keys()
-        # Deliberate history replacement in the same session, not natural compaction.
-        replaced = agent.run_conversation('Run with replaced history.', conversation_history=[])
+        history = []
+        if compact:
+            from agent.conversation_compression_manual import CompressRequest, compress_now
+            from agent.conversation_compression import finalize_context_engine_compression_notification
+            from unittest.mock import patch
+            history = [m for m in result['messages'] if m['role'] != 'system']
+            for i in range(24):
+                padding = f'Fixture turn {i}: ' + ('Synthetic shipping fixture, no real information. ' * 32)
+                history.extend([{'role': 'user', 'content': padding}, {'role': 'assistant', 'content': 'Noted.'}])
+            assert any(m['role'] == 'tool' and BODY in m['content'] for m in history)
+            with patch.object(getattr(agent, 'context_compressor'), '_generate_summary',
+                              return_value='Summary: the synthetic shipping fixture was inspected.') as summarize:
+                outcome = compress_now(agent, history, CompressRequest())
+            assert outcome.committed and summarize.call_count == 1, (outcome.status, outcome.summary, summarize.call_count)
+            finalize_context_engine_compression_notification(agent, committed=True)
+            history = outcome.after_messages
+        replaced = agent.run_conversation('Run with replaced history.', conversation_history=history)
         assert replaced.get('final_response') == 'fixture complete', replaced.keys()
     finally:
         agent.close()
 
 
-def probe(host, parent, binary, executable, core):
+def probe(host, parent, binary, executable, core, resume=False, compact=False):
     with TemporaryDirectory(prefix='wire-855-', dir=parent) as tmp:
         root = Path(tmp)
         repo = Path(__file__).resolve().parents[3]
@@ -89,7 +104,7 @@ def probe(host, parent, binary, executable, core):
                     assert self.path.split('?')[0] == expected, self.path
                     i = len(requests)
                     requests.append(data)
-                    assert i < (4 if host == 'hermes' else 3), 'extra generation request'
+                    assert i < (4 if host == 'hermes' or resume else 3), 'extra generation request'
                     call = f'toolu_fixture_{i}'
                     if host == 'hermes':
                         msg = {'role': 'assistant', 'content': 'fixture complete' if i >= 2 else None}
@@ -116,12 +131,12 @@ def probe(host, parent, binary, executable, core):
                     msg = {'id': f'msg_fixture_{i}', 'type': 'message', 'role': 'assistant', 'model': data['model'],
                            'content': [], 'stop_reason': None, 'stop_sequence': None,
                            'usage': {'input_tokens': 32, 'output_tokens': 10}}
-                    block = ({'type': 'text', 'text': 'fixture complete'} if i == 2 else
+                    block = ({'type': 'text', 'text': 'fixture complete'} if i >= 2 else
                              {'type': 'tool_use', 'id': call, 'name': 'Bash', 'input': {'command': commands[i]}})
-                    stop = 'end_turn' if i == 2 else 'tool_use'
+                    stop = 'end_turn' if i >= 2 else 'tool_use'
                     if not data.get('stream'):
                         return self.reply({**msg, 'content': [block], 'stop_reason': stop})
-                    start, delta = (({**block, 'text': ''}, {'type': 'text_delta', 'text': block['text']}) if i == 2 else
+                    start, delta = (({**block, 'text': ''}, {'type': 'text_delta', 'text': block['text']}) if i >= 2 else
                                     ({**block, 'input': {}}, {'type': 'input_json_delta', 'partial_json': json.dumps(block['input'])}))
                     events = [('message_start', {'message': msg}),
                               ('content_block_start', {'index': 0, 'content_block': start}),
@@ -143,7 +158,7 @@ def probe(host, parent, binary, executable, core):
             server = Thread(target=http.serve_forever, daemon=True)
             server.start()
             if host == 'hermes':
-                args = [executable, '-I', __file__, '--hermes-client', tmp, str(repo), url, binary, core]
+                args = [executable, '-I', __file__, '--hermes-client', tmp, str(repo), url, binary, core, str(compact)]
             else:
                 # Hook supplies the trusted identity; the result is verified separately in the outbound tool receipt.
                 hook = root / 'hook.py'
@@ -162,13 +177,18 @@ def probe(host, parent, binary, executable, core):
                 args = [executable, '-p', '--strict-mcp-config', '--model', 'claude-sonnet-4-6',
                         '--permission-mode', 'dontAsk', '--tools', 'Bash', '--allowedTools',
                         ','.join(f'Bash({cmd})' for cmd in commands),
-                        '--settings', json.dumps(settings), '--system-prompt', 'Synthetic delivery test.', 'Run the delivery fixture.']
+                        '--settings', json.dumps(settings), '--system-prompt', 'Synthetic delivery test.']
+            def run(args):
+                return subprocess.run(args, env=env, cwd=root, capture_output=True, text=True, timeout=60)
             try:
-                proc = subprocess.run(args, env=env, cwd=root, capture_output=True, text=True, timeout=60)
+                proc = run(args + ['Run the delivery fixture.'] if host == 'claude' else args)
+                if resume and proc.returncode == 0 and len(requests) == 3:
+                    start = json.loads((root / 'hooks.jsonl').read_text().splitlines()[0])
+                    proc = run([*args, '--resume', start['session_id'], 'Run the resumed delivery fixture.'])
             finally:
                 http.shutdown()
                 server.join()
-        if proc.returncode or errors or len(requests) != (4 if host == 'hermes' else 3):
+        if proc.returncode or errors or len(requests) != (4 if host == 'hermes' or resume else 3):
             raise RuntimeError((host, proc.returncode, len(requests), errors, proc.stdout[-1500:], proc.stderr[-1500:]))
         assert 'fixture complete' in proc.stdout or host == 'hermes'
         def results(data):
@@ -179,18 +199,24 @@ def probe(host, parent, binary, executable, core):
         actual = [results(d) for d in requests]
         receipts = [[], ['toolu_fixture_0'], ['toolu_fixture_0', 'toolu_fixture_1']]
         if host == 'hermes':
-            receipts.append([])
+            receipts.append(['toolu_fixture_0'] if compact else [])
+            if compact:
+                assert 'the synthetic shipping fixture was inspected' in json.dumps(requests[-1]['messages'])
+        elif resume:
+            receipts.append(receipts[-1])
         assert [[call for call, _ in rows] for rows in actual] == receipts, actual
         complete = [sum(fid in body and BODY in body for _, body in rows) for rows in actual]
-        assert complete == ([0, 1, 2, 0] if host == 'hermes' else [0, 1, 1]), (complete, actual)
+        expected = [0, 1, 2, int(compact)] if host == 'hermes' else [0, 1, 1, 1] if resume else [0, 1, 1]
+        assert complete == expected, (complete, actual)
         ans = {'requests': len(requests), 'complete_tool_receipts_per_request': complete}
         if host == 'claude':
             events = [json.loads(s) for s in (root / 'hooks.jsonl').read_text().splitlines()]
             names = [e['hook_event_name'] for e in events]
-            assert names == ['SessionStart', 'UserPromptSubmit', 'PostToolUse', 'PostToolUse'], names
+            assert names == ['SessionStart', 'UserPromptSubmit', 'PostToolUse', 'PostToolUse'] + (
+                ['SessionStart', 'UserPromptSubmit'] if resume else []), names
             assert len({e['session_id'] for e in events}) == 1 and events[0]['session_id']
-            assert [e['tool_use_id'] for e in events[-2:]] == ['toolu_fixture_0', 'toolu_fixture_1'], events
-            assert [e['tool_input']['command'] for e in events[-2:]] == commands, events
+            assert [e['tool_use_id'] for e in events[2:4]] == ['toolu_fixture_0', 'toolu_fixture_1'], events
+            assert [e['tool_input']['command'] for e in events[2:4]] == commands, events
             propagated = (root / 'launcher-context.txt').read_text().splitlines()
             assert propagated == [events[0]['session_id']] * 2, propagated
             ans['hook_events'] = names
@@ -200,8 +226,8 @@ def probe(host, parent, binary, executable, core):
 
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--hermes-client']:
-        home, repo, url, binary, core = sys.argv[2:]
-        hermes_client(Path(home), Path(repo), url, binary, core)
+        home, repo, url, binary, core, compact = sys.argv[2:]
+        hermes_client(Path(home), Path(repo), url, binary, core, compact == 'True')
     else:
         p = argparse.ArgumentParser(description=__doc__)
         p.add_argument('host', choices=HOSTS)
@@ -209,9 +235,15 @@ if __name__ == '__main__':
         p.add_argument('executable', type=Path)
         p.add_argument('--scratch', required=True, type=Path)
         p.add_argument('--hermes-core', help='Installed Hermes source directory (Hermes only)')
+        p.add_argument('--resume', action='store_true', help='Restart Claude with its persisted fixture session')
+        p.add_argument('--compact', action='store_true', help='Run the Hermes native manual compaction path')
         a = p.parse_args()
         if a.host == 'hermes' and not a.hermes_core:
             p.error('--hermes-core is required for Hermes')
+        if a.resume and a.host != 'claude':
+            p.error('--resume is available only for Claude')
+        if a.compact and a.host != 'hermes':
+            p.error('--compact is available only for Hermes')
         # Preserve the venv interpreter spelling; resolving its symlink can drop its site-packages.
         print(json.dumps(probe(a.host, a.scratch.resolve(strict=True), str(a.binary.resolve(strict=True)),
-                               str(a.executable.absolute()), a.hermes_core)))
+                               str(a.executable.absolute()), a.hermes_core, a.resume, a.compact)))
