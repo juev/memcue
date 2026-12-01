@@ -89,6 +89,7 @@ a source link is not a downloadable copy of the private evidence.
 | [The source of an agent's fact, October 2026 (#574)](source-default-574-2026-10.md) |
 | [The text one search costs the model, November 2026 (#756)](tool-rendering-756-2026-11.md) |
 | [Answer quality on the compact search line, November 2026 (#756)](tool-rendering-756-quality-2026-11.md) |
+| [What passes between the model and memcue: contract, identifiers, tombstones, sync, December 2026](model-fact-exchange-2026-12.md) |
 
 ## Cards and scope
 
