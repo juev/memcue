@@ -59,13 +59,14 @@ not yet run for long in daily work.
 
 ## Compatibility
 
-This release candidate is `0.41.2`; the fact-base schema is **9**. Upgrading from 0.40.11 keeps existing fact history,
+This release candidate is `0.41.3`; the fact-base schema is **9**. Upgrading from 0.40.11 keeps existing fact history,
 but older writers can lose the new retirement reason. Stop external Dream schedules, back up the base, and update
 the sync server before replicas and writers. See [Removing Dream](#removing-dream) for rollout and rollback risks.
 All versioned plugin manifests carry the same release version.
 
 | memcue | schema | Claude Code plugin | DSH plugin | Hermes plugin |
 |---|---|---|---|---|
+| 0.41.3 | 9 | 0.41.3 | 0.41.3 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.3 (`hermes-agent` >=0.17.0) |
 | 0.41.2 | 9 | 0.41.2 | 0.41.2 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.2 (`hermes-agent` >=0.17.0) |
 | 0.41.1 | 9 | 0.41.1 | 0.41.1 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.1 (`hermes-agent` >=0.17.0) |
 | 0.41.0 | 9 | 0.41.0 | 0.41.0 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.0 (`hermes-agent` >=0.17.0) |
@@ -339,6 +340,13 @@ fact's `scope`, so a fact from the shelf can be told from the rest, and prints o
 included (#453); the Hermes and DSH plugins read both it and the bare array of an older binary.
 
 ## Upgrade
+
+### 0.41.3: keep active YAML settings out of memory
+
+- Reject standalone snapshots of selected YAML values at capture without rejecting the tested configuration
+  contracts and verified pitfalls (#850). Existing facts are not rewritten or retired.
+- Document the Hermes ranked-search replay and correct transcript row counts; search behavior is unchanged (#851).
+- No fact-base schema or sync protocol change from 0.41.2.
 
 ### 0.41.2: clearer CLI help and more reliable tests
 
