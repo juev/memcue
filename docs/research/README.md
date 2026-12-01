@@ -90,6 +90,7 @@ a source link is not a downloadable copy of the private evidence.
 | [The text one search costs the model, November 2026 (#756)](tool-rendering-756-2026-11.md) |
 | [Answer quality on the compact search line, November 2026 (#756)](tool-rendering-756-quality-2026-11.md) |
 | [What passes between the model and memcue: contract, identifiers, tombstones, sync, December 2026](model-fact-exchange-2026-12.md) |
+| [Fact metadata and stale writes, December 2026](model-metadata-staleness-2026-12.md) |
 
 ## Cards and scope
 
