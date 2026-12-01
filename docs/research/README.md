@@ -122,6 +122,7 @@ a source link is not a downloadable copy of the private evidence.
 | [The lexical search chain: what each step does to the answer, October 2026](search-chain-2026-10.md) |
 | [Repeated searches: find additional relevant facts (#855)](search-novelty-855.md) |
 | [Repeated search: tool-result delivery and model pilot (#855)](search-novelty-delivery-855.md) |
+| [Short references in model-facing search results (#855)](search-novelty-refs-855.md) |
 | [A floor for search: N as a maximum, October 2026](search-floor-2026-10.md) |
 | [Lexical, E5 and hybrid retrieval on authored synthetic data, November 2026 (#682)](hybrid-682-synthetic-pilot.md) |
 | [FTS5 and vectors on paraphrased queries, November 2026 (#742)](paraphrase-742-2026-11.md) |
