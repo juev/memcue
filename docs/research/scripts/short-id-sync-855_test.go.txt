@@ -1,0 +1,226 @@
+package store
+
+import (
+	"encoding/binary"
+	"encoding/hex"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/juev/memcue/internal/hlc"
+	"github.com/oklog/ulid/v2"
+)
+
+// Give the unchanged wire validator a lossless carrier, not a new ID format.
+func shortCarrier(prefix byte, counter uint32) (string, string) {
+	if counter == 0 || counter >= 1<<24 {
+		panic("counter outside fixture range")
+	}
+	var u ulid.ULID
+	binary.BigEndian.PutUint32(u[12:], uint32(prefix)<<24|counter)
+	return u.String(), hex.EncodeToString(u[12:])
+}
+
+func requireOK(t *testing.T, results []Applied) {
+	t.Helper()
+	for _, r := range results {
+		if r.Refused != "" {
+			t.Fatalf("unexpected sync refusal: %s", r.Refused)
+		}
+	}
+}
+
+func addProbeFact(t *testing.T, s *Store, text string) Fact {
+	t.Helper()
+	f, err := s.AddWith(text, "fixture", "", Meta{Scope: "global", Kind: "decision"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return f
+}
+
+func TestResearch855NativeOffline(t *testing.T) {
+	srv, _ := openRole(t, OpenServer, syncT0)
+	a, _ := openRole(t, OpenReplica, syncT0)
+	b, _ := openRole(t, OpenReplica, syncT0.Add(time.Second))
+	left := addProbeFact(t, a, "Glintgate route uses the orchard crate.")
+	right := addProbeFact(t, b, "Glintgate route uses the meadow crate.")
+	if left.ID == right.ID || outboxLen(t, a) != 1 || outboxLen(t, b) != 1 {
+		t.Fatal("independent offline creates did not reach the expected boundary")
+	}
+	requireOK(t, push(t, a, srv))
+	requireOK(t, push(t, b, srv))
+	pull(t, srv, a)
+	pull(t, srv, b)
+	const aText = "Glintgate route uses the indigo crate."
+	const bText = "Glintgate route uses the amber crate."
+	av, err := a.Correct(left.ID, aText, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bv, err := b.Correct(left.ID, bText, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if av.ID != bv.ID || av.Version != 2 || bv.Version != 2 || av.Content == bv.Content {
+		t.Fatal("the fixture must observe two different bodies with the same logical ID and version")
+	}
+	ac, aErr := a.Outbox()
+	bc, bErr := b.Outbox()
+	if aErr != nil || bErr != nil || len(ac) != 1 || len(bc) != 1 || ac[0].Base != bc[0].Base || ac[0].Stamp == bc[0].Stamp {
+		t.Fatal("expected distinct edits from the same ancestor")
+	}
+	requireOK(t, push(t, a, srv))
+	res := push(t, b, srv)
+	requireOK(t, res)
+	if len(res) != 1 || res[0].Loser == "" {
+		t.Fatal("native merge did not retain the concurrent correction")
+	}
+	aStamp, errA := hlc.Parse(ac[0].Stamp)
+	bStamp, errB := hlc.Parse(bc[0].Stamp)
+	if errA != nil || errB != nil {
+		t.Fatalf("invalid native stamps: %v / %v", errA, errB)
+	}
+	winnerText, loserText := bText, aText
+	if aStamp.Compare(bStamp) > 0 {
+		winnerText, loserText = aText, bText
+	}
+	pull(t, srv, a)
+	pull(t, srv, b)
+	for i, node := range []*Store{srv, a, b} {
+		winner := mustGet(t, node, left.ID)
+		loser := mustGet(t, node, res[0].Loser)
+		if winner.Content != winnerText || loser.Content != loserText || mustGet(t, node, right.ID).Content != right.Content {
+			t.Fatalf("node %d: winner %q, loser %q; A/B stamps %s/%s", i, winner.Content, loser.Content, ac[0].Stamp, bc[0].Stamp)
+		}
+		if out, err := node.LoserOf(loser.ID); err != nil || out != left.ID {
+			t.Fatalf("wrong parent for concurrent edit: %v", err)
+		}
+	}
+	if _, err := a.RetireWithReason(av.ID, "Synthetic stale lookup.", av.Version); !errors.Is(err, ErrChanged) {
+		t.Fatalf("stale observed version was not rejected: %v", err)
+	}
+	t.Logf("native: same fact/version %d held different bodies offline; stamps differed; merge retained both; stale old version refused", av.Version)
+}
+
+func TestResearch855CompactAllocator(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		a, b      byte
+		collision bool
+	}{
+		{"distinct allocations", 7, 8, false},
+		{"restored allocation", 7, 7, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv, _ := openRole(t, OpenServer, syncT0)
+			a, _ := openRole(t, OpenReplica, syncT0)
+			b, _ := openRole(t, OpenReplica, syncT0.Add(time.Second))
+			// Replaying allocator state (same prefix and next counter) is injected here.
+			// Keep the native devices and op IDs independent: isolate the key collision from any clock or op collision.
+			aID, aShort := shortCarrier(tc.a, 1)
+			bID, bShort := shortCarrier(tc.b, 1)
+			if (aID == bID) != tc.collision {
+				t.Fatal("wrong allocator fixture")
+			}
+			const aBody = "Glintgate crate is indigo."
+			const bBody = "Glintgate crate is amber."
+			origA := addProbeFact(t, a, aBody)
+			origB := addProbeFact(t, b, bBody)
+			// The real stores generated ULIDs before transport. Rewrite only the two create keys at the wire boundary.
+			aw, err := a.Outbox()
+			if err != nil || len(aw) != 1 || aw[0].ID != origA.ID {
+				t.Fatalf("replica A outbox: %v", err)
+			}
+			bw, err := b.Outbox()
+			if err != nil || len(bw) != 1 || bw[0].ID != origB.ID || aw[0].OpID == bw[0].OpID {
+				t.Fatalf("replica B outbox: %v", err)
+			}
+			aw[0].ID, bw[0].ID = aID, bID
+			short := aw[0]
+			short.ID, short.OpID = aShort, short.OpID+"-short"
+			invalid, err := srv.ApplyChanges([]Change{short})
+			if err != nil || len(invalid) != 1 || invalid[0].Refused != RefusedMalformed {
+				t.Fatalf("expected the native validator to reject the raw key: %+v %v", invalid, err)
+			}
+			first, err := srv.ApplyChanges(aw)
+			if err != nil || len(first) != 1 || first[0].Refused != "" {
+				t.Fatalf("first create: %+v %v", first, err)
+			}
+			again, err := srv.ApplyChanges(aw)
+			if err != nil || len(again) != 1 || again[0].Seq != first[0].Seq || again[0].Refused != "" {
+				t.Fatalf("first retry changed acknowledgment: %+v %v", again, err)
+			}
+			second, err := srv.ApplyChanges(bw)
+			if err != nil || len(second) != 1 {
+				t.Fatalf("second create: %+v %v", second, err)
+			}
+			finalB := bID
+			if tc.collision {
+				if second[0].Refused != RefusedIDTaken {
+					t.Fatalf("collision not detected: %+v", second)
+				}
+				finalB, _ = shortCarrier(tc.b, 2)
+				// A re-keyed op must have a fresh op ID. This is a hypothetical allocator retry, not native ReissueID.
+				bw[0].ID, bw[0].OpID = finalB, bw[0].OpID+"-reissued"
+				second, err = srv.ApplyChanges(bw)
+				if err != nil || len(second) != 1 {
+					t.Fatalf("reissued create: %+v %v", second, err)
+				}
+			}
+			requireOK(t, second)
+			for _, replica := range []*Store{a, b} {
+				pull(t, srv, replica)
+				if mustGet(t, replica, aID).Content != aBody || mustGet(t, replica, finalB).Content != bBody {
+					t.Fatal("did not converge on both carrier rows")
+				}
+			}
+			if tc.collision {
+				v := mustGet(t, b, bID)
+				if v.Content != aBody || v.Version != 1 {
+					t.Fatal("B's published key should now select A with the same displayed version")
+				}
+				if _, err := b.RetireWithReason(bID, "Synthetic wrong-target probe.", 1); err != nil {
+					t.Fatalf("expected a local mutation by the misbound key to be admitted: %v", err)
+				}
+				if mustGet(t, b, bID).Status != Retired || mustGet(t, b, finalB).Status != Active {
+					t.Fatal("did not reproduce wrong-target admission")
+				}
+				t.Logf("keys %s/%s: second create refused; after reissue old key selected A; equal version let B retire A locally", aShort, bShort)
+			} else {
+				t.Logf("keys %s/%s: both creates accepted and retained on both replicas", aShort, bShort)
+			}
+		})
+	}
+}
+
+func TestResearch855DatabaseClone(t *testing.T) {
+	root := t.TempDir()
+	path, backup := filepath.Join(root, "primary.db"), filepath.Join(root, "clone.db")
+	a, err := OpenReplica(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	device := a.sync.device
+	if err := a.Close(); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(backup, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	b, err := OpenReplica(backup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = b.Close() })
+	if b.sync.device != device {
+		t.Fatal("copy no longer reuses the persisted native replica identity")
+	}
+	t.Log("real database copy reuses the native replica identity; read-only recovery or a fresh allocation is required for a counter keyed by it")
+}
