@@ -121,10 +121,12 @@ This command prints instructions; it never edits files. Append its output to the
 review. Preserve the rest of that file and add the marked block only once. For updates, replace only the text between
 `<!-- memcue: begin -->` and `<!-- memcue: end -->`. Keep the explicit configuration path in the rendered command.
 
-For standalone skill discovery, link the two `skills/` subdirectories into `$HOME/.agents/skills/`, or the project's
-`.agents/skills/`. Create links only when those destination names are unused; do not replace another installed skill.
-The fallback also points directly to the capture skill. Hooks-disabled fallback has standing instructions, but no
-automatic maintenance hints.
+For a standalone setup, link the plugin's `skills/memcue` directory at `$HOME/.agents/skills/memcue` or at
+`.agents/skills/memcue` in the project. Create the link only if the destination is unused. The installed plugin
+supplies `memcue:memcue` itself. If you switch to the plugin, remove the standalone link you created.
+
+If you previously linked `memcue-dream`, remove that link and refresh the marked fallback block with the command
+above.
 
 ## Use and sandbox access
 
