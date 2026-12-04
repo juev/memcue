@@ -63,6 +63,7 @@ a source link is not a downloadable copy of the private evidence.
 | [Hermes per-request pitfall snapshot cost (#831)](hermes-snapshot-cost-831.md) |
 | [Repeated Hermes ranked-search output (#851)](hermes-ranked-search-repeat-851.md) |
 | [Hermes sync and Mac recall, December 2026](hermes-sync-recall-audit-2026-12.md) |
+| [Memcue searches across saved sessions, December 2026](session-search-audit-2026-12.md) |
 | [The Hermes plugin on a live installation: adoption, the price of an answer, and the thin-answer hint, October 2026](hermes-plugin-2026-10.md) |
 | [Raw session history after an empty memcue search: a local first stage, November 2026 (#602)](history-fallback-602-2026-11.md) |
 | [Raw session history after an empty memcue search: the Mac stage, November 2026 (#602)](history-fallback-602-mac-2026-11.md) |

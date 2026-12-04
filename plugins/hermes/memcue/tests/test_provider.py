@@ -907,6 +907,48 @@ class ProviderTest(unittest.TestCase):
         self.assertEqual(nothing["facts"], [])  # nothing below the floor to name
         self.assertNotIn("hint", nothing)
 
+    def test_search_receipts_count_logical_calls_and_keep_payloads_private(self):
+        state = Path(self.home) / "diagnostics"
+        p = memcue_provider.MemcueMemoryProvider({"binary": BIN, "search_receipts": True, "state_dir": str(state)})
+        p.initialize("private-session", hermes_home=self.home, agent_context="primary")
+        path = state / "memcue" / "search-receipts.jsonl"
+        fact = {"id": "private-fact-id", "content": "private-fact-body"}
+        p._binary_ok()
+        with unittest.mock.patch.object(p, "_run", side_effect=[
+                (True, '{"facts":[]}'), (True, json.dumps({"facts": [fact]})),
+                (True, '{"facts":[]}'), (False, "memcue timed out after 2s")]) as run:
+            hit = json.loads(p.handle_tool_call("memcue_search", {
+                "query": "private-query", "in": "shelf:private-topic"}))
+            self.assertTrue(hit["facts"][0]["below_floor"])
+            self.assertEqual(len(json.loads(p.handle_tool_call("memcue_search", {
+                "query": "private-empty", "min_score": "0"}))["facts"]), 0)
+            self.assertIn("error", json.loads(p.handle_tool_call("memcue_search", {"query": "private-error"})))
+            self.assertEqual(run.call_count, 4)
+        raw = path.read_text()
+        self.assertNotIn("private-", raw)
+        self.assertNotIn("timed out", raw)
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        rows = [json.loads(line) for line in raw.splitlines()]
+        self.assertEqual(len({r["call_id"] for r in rows}), 3)
+        self.assertEqual([(r["outcome"], r.get("facts"), r.get("error_class")) for r in rows],
+                         [("hits", 1, None), ("empty", 0, None), ("error", None, "timeout")])
+        self.assertEqual(rows[0]["scopes"], ["shelf"])
+        self.assertEqual(rows[0]["below_floor"], 1)
+        self.assertEqual(rows[0]["caller"], "hermes")
+
+    def test_receipt_disable_and_write_failure_leave_search_unchanged(self):
+        baseline = json.loads(self.p.handle_tool_call("memcue_search", {"query": "fictional unicorn"}))
+        path = self.p._usage_path().with_name("search-receipts.jsonl")
+        self.assertFalse(path.exists())
+        path.mkdir(parents=True)
+        p = memcue_provider.MemcueMemoryProvider({"binary": BIN, "search_receipts": True})
+        p.initialize("s1", hermes_home=self.home, agent_context="primary")
+        with self.assertLogs("memcue_provider", level="WARNING") as logs:
+            for _ in range(2):
+                self.assertEqual(json.loads(p.handle_tool_call("memcue_search",
+                                                               {"query": "fictional unicorn"})), baseline)
+        self.assertEqual(sum("receipts could not be written" in line for line in logs.output), 1)
+
     def test_floor_hint_counts_the_tail_with_its_own_limit(self):
         """The wide call asks for min(4 * limit, 20) facts while the answer keeps the caller's -n, and the hint counts
         the facts the wide call returned beyond the served ones, not limit - served (#423)."""

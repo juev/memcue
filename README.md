@@ -59,13 +59,14 @@ not yet run for long in daily work.
 
 ## Compatibility
 
-This release candidate is `0.41.5`; the fact-base schema is **9**. Upgrading from 0.40.11 keeps existing fact history,
+This release candidate is `0.41.6`; the fact-base schema is **9**. Upgrading from 0.40.11 keeps existing fact history,
 but older writers can lose the new retirement reason. Stop external Dream schedules, back up the base, and update
 the sync server before replicas and writers. See [Removing Dream](#removing-dream) for rollout and rollback risks.
 All versioned plugin manifests carry the same release version.
 
 | memcue | schema | Claude Code plugin | DSH plugin | Hermes plugin |
 |---|---|---|---|---|
+| 0.41.6 | 9 | 0.41.6 | 0.41.6 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.6 (`hermes-agent` >=0.17.0) |
 | 0.41.5 | 9 | 0.41.5 | 0.41.5 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.5 (`hermes-agent` >=0.17.0) |
 | 0.41.4 | 9 | 0.41.4 | 0.41.4 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.4 (`hermes-agent` >=0.17.0) |
 | 0.41.3 | 9 | 0.41.3 | 0.41.3 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.3 (`hermes-agent` >=0.17.0) |
@@ -344,6 +345,13 @@ fact's `scope`, so a fact from the shelf can be told from the rest, and prints o
 included (#453); the Hermes and DSH plugins read both it and the bare array of an older binary.
 
 ## Upgrade
+
+### 0.41.6: record individual search outcomes in OpenCode and Hermes (#860)
+
+- Enable `searchReceipts` in OpenCode or `memory.memcue.search_receipts` in Hermes for one local JSON Lines
+  record per completed `memcue_search` invocation, including calls inside Code Mode batches. The log contains no
+  query text, fact bodies or raw errors. Search results and ranking stay the same.
+- No fact-base schema or sync protocol change from 0.41.5.
 
 ### 0.41.5: exclude other hosts from default recall (#858)
 

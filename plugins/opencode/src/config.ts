@@ -15,6 +15,7 @@ export interface MemcueConfig {
   binary?: string;
   facts?: string;
   stateDir?: string;
+  searchReceipts?: boolean;
   host?: string;
   subagents: {
     defaultEnabled: boolean;
@@ -22,7 +23,7 @@ export interface MemcueConfig {
   };
 }
 
-const ROOT_KEYS = ['enabled', 'binary', 'facts', 'stateDir', 'host', 'subagents'];
+const ROOT_KEYS = ['enabled', 'binary', 'facts', 'stateDir', 'host', 'searchReceipts', 'subagents'];
 
 function object(value: unknown, field: string): Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
@@ -86,6 +87,7 @@ export function readConfig(options: unknown): MemcueConfig {
   if (Object.hasOwn(value, 'facts')) config.facts = path(value.facts, 'options.facts');
   if (Object.hasOwn(value, 'stateDir')) config.stateDir = path(value.stateDir, 'options.stateDir');
   if (Object.hasOwn(value, 'host')) config.host = text(value.host, 'options.host');
+  if (Object.hasOwn(value, 'searchReceipts')) config.searchReceipts = boolean(value.searchReceipts, 'options.searchReceipts');
   return config;
 }
 

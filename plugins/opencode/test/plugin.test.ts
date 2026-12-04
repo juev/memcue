@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -73,6 +73,56 @@ test('setup registers the six tools and the command', async (t) => {
     assert.equal(typeof tool.execute, 'function');
     assert.equal(tool.input.type, 'object');
   }
+});
+
+test('parallel searches write independent private receipts without query or fact text', async (t) => {
+  const { root, plugin } = await setup(t, { searchReceipts: true });
+  const search = plugin.tools.get('memcue_search')!;
+  const context = { sessionID: 'session-1', id: 'one-outer-batch' };
+  await Promise.all([
+    search.execute({ query: 'private-query-with-hit', in: 'repo:private-address,shelf:private-topic' }, context),
+    search.execute({ query: 'private-query-empty' }, context),
+    assert.rejects(search.execute({ query: 'private-query-error' }, context), /private-cli-error/),
+  ]);
+  const path = join(root, 'state-memcue', 'search-receipts.jsonl');
+  const raw = await readFile(path, 'utf8');
+  assert.doesNotMatch(raw, /private-|one-outer-batch/);
+  assert.equal((await stat(path)).mode & 0o777, 0o600);
+  const rows = raw.trim().split('\n').map(line => JSON.parse(line));
+  assert.equal(rows.length, 3);
+  assert.equal(new Set(rows.map(row => row.call_id)).size, 3);
+  for (const row of rows) {
+    assert.equal(row.caller, 'opencode');
+    assert.equal(row.binary_version, '0.41.5');
+    assert.ok(typeof row.plugin_version === 'string');
+    assert.ok(row.elapsed_ms >= 0);
+  }
+  const hit = rows.find(row => row.outcome === 'hits');
+  assert.equal(hit.facts, 1);
+  assert.deepEqual(hit.scopes, ['repo', 'shelf']);
+  const empty = rows.find(row => row.outcome === 'empty');
+  assert.equal(empty.facts, 0);
+  assert.deepEqual(empty.scopes, ['default']);
+  assert.equal(rows.find(row => row.outcome === 'error').error_class, 'command_failed');
+});
+
+test('receipts are off by default', async (t) => {
+  const { root, plugin } = await setup(t);
+  await plugin.tools.get('memcue_search')!.execute({ query: 'fictional' }, { sessionID: 'session-1' });
+  await assert.rejects(readFile(join(root, 'state-memcue', 'search-receipts.jsonl')), { code: 'ENOENT' });
+});
+
+test('a symlink at the receipt path neither records a row nor changes the search', async (t) => {
+  const { root, plugin, log } = await setup(t, { searchReceipts: true });
+  const state = join(root, 'state-memcue');
+  const target = join(root, 'fixture-target');
+  await mkdir(state);
+  await writeFile(target, 'fixture\n', { mode: 0o600 });
+  await symlink(target, join(state, 'search-receipts.jsonl'));
+  const search = plugin.tools.get('memcue_search')!;
+  await search.execute({ query: 'fictional' }, { sessionID: 'session-1' });
+  assert.equal(await readFile(target, 'utf8'), 'fixture\n');
+  assert.match(await log(), /search receipts could not be written/);
 });
 
 test('an older OpenCode keeps memory off and says so in the log', async (t) => {
