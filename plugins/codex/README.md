@@ -137,9 +137,10 @@ python3 -I /absolute/path/to/codex-plugin/scripts/memcue.py --config /absolute/p
 
 The session cwd determines repository origin and scope, including nested directories; it is never the plugin cache
 folder. The hook takes cwd from its input, and later commands use their process cwd. Native non-Git behavior is kept:
-a Go module or a non-temporary directory can identify a project; temporary directories have no project. Search defaults
-to project/host/global when a project exists, and to all off-shelf facts otherwise. Explicit scope filters retain the
-CLI's meaning, including project origins. Research shelves always require explicit lookup. Search JSON is an object
+a Go module or a non-temporary directory can identify a project; temporary directories have no project. Search starts
+with the project, this host and global facts, then widens across repositories if needed. Outside a project it starts
+across repositories. Default search excludes other hosts; use `-in host:NAME` or `-in all` to include them. Research
+shelves always require explicit lookup. Search JSON is an object
 with `facts` and optional `hints`; it does not include source/kind fields. Text history JSONL preserves all versions and
 metadata; native `dump FILE` is a human-readable SQLite history report, not a search JSON response.
 

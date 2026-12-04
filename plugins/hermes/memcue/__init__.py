@@ -218,6 +218,7 @@ _BELOW_FLOOR_SERVED = 2  # an empty answer hands over this many facts from below
 
 _SEARCH_FACTS = 5  # the measured point (#372): ten facts double the characters and reach no prompt five does not
 _SEARCH_CONTROLS = "0.14.0"  # search -in, -kind, -since, -expired, -all-words appeared here (#409)
+_WIDE_DEFAULT_SEARCH = "0.41.5"
 _ADD_SOURCES = ("user", "user_confirmed", "tool", "agent")  # who said a fact memcue_add stores
 
 
@@ -456,7 +457,7 @@ SEARCH_SCHEMA = _schema(
     + _QUERY_LANGUAGE_NOTE + " Only the facts that fit come back: fewer than limit means the rest fell below the "
     "score floor (min_score 0) or outside the scope (in all), not that the words are wrong; if no relevant facts "
     "come back and prior context still matters, try other words or the other language. By default it searches "
-    "the whole base — a chat is not about one repository — except the shelf, and leaves out expired facts; the "
+    "across repositories, excluding other hosts, shelves and expired facts; the "
     "optional parameters narrow or widen that. The answer may carry a hint: a note from memcue about this search, "
     "not a stored fact. It says what the search left out and how to get it: facts below the score floor (on a thin "
     "answer, and on a shelf search whatever the number of facts) or the other language; a fact marked "
@@ -465,7 +466,7 @@ SEARCH_SCHEMA = _schema(
      "limit": f"Optional most facts to return (default {_SEARCH_FACTS}, the provider's search_facts); the score floor "
               "usually ends the answer first, and raising the limit adds the tail: raise it only when the answer you "
               "got is thinner than the question needs.",
-     "in": "Optional where to look, comma-separated, a union: all (the default), global, host (this machine), shelf (facts read from web pages and documents, which no other place "
+     "in": "Optional where to look, comma-separated, a union: all (including other hosts), global, host (this machine), shelf (facts read from web pages and documents, which no other place "
            "returns, all included), or a scope such as repo:KEY, host:NAME, service:NAME, shelf:research; "
            "all,shelf:research reads both.",
      "kind": "Optional kinds, comma-separated: rule, decision, pitfall, environment, event, procedure. E.g. "
@@ -1198,12 +1199,11 @@ class MemcueMemoryProvider(MemoryProvider):
                 return tool_error(f"in, kind, since, expired, words and min_score need memcue {_SEARCH_CONTROLS} "
                                   f"or later; this one is {self._version or 'unknown'}")
             if controls_ok and not arg("in"):
-                # A Hermes chat is not about one repository: the whole base, where memcue would take the places of
-                # the working directory (#409). Kept after the default itself was widened (#418), because measured it
-                # is still the better arm: on 20 user prompts the repository default (project, host, global) delivered
-                # 10 useful facts and lost 7 where the whole base delivered 16 and lost 1, and on 8 agent queries 9
-                # and 7 against 15 and 1 (#438, docs/research/scope-default-vs-all-438-2026-10.md).
-                controls += ["-in", "all"]
+                # Chats search across repositories (#438); retain the previous selector for older binaries.
+                if _version_at_least(self._version, _WIDE_DEFAULT_SEARCH):
+                    controls.append("-wide-default")
+                else:
+                    controls += ["-in", "all"]
             ok, out = self._run(cmd + controls + ["--", arg("query")], timeout=_RECALL_TIMEOUT)
             if ok:
                 try:

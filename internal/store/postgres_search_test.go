@@ -75,6 +75,8 @@ func TestPostgresSearchRanksLikeTheLocalBase(t *testing.T) {
 		{"origin fallback", []string{"cedar", "pgx"}, Filter{Origins: []string{"memcue"}, OriginOnlyUnscoped: true}},
 		{"shelf excluded", []string{"cedar", "postgresql"}, Filter{ExcludePrefixes: []string{"shelf:"}}},
 		{"named shelf kept", []string{"cedar", "postgresql"}, Filter{ExcludePrefixes: []string{"shelf:"}, KeepScopes: []string{"shelf:research"}}},
+		{"foreign host excluded", []string{"cedar", "перезагруз"}, Filter{ExcludePrefixes: []string{"shelf:", "host:"}, KeepScopes: []string{"host:mac"}}},
+		{"current host kept", []string{"cedar", "перезагруз"}, Filter{ExcludePrefixes: []string{"shelf:", "host:"}, KeepScopes: []string{"host:loffe"}}},
 		{"expired left out", []string{"cedar"}, Filter{Today: "2026-11-09"}},
 		{"since", []string{"cedar"}, Filter{Since: "2000-01-01T00:00:00"}},
 		{"unknown term", []string{"absentword"}, Filter{}},

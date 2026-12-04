@@ -70,9 +70,9 @@ next session finds it by search.
 
 ## Correct or forget
 
-Find the fact first; `search` prints IDs, best match first. `-in all` looks in every repository: by default search
-looks at this repository, this host and the global facts and leaves out facts bound to other repositories, and
-`-expired` adds facts whose expiry has passed:
+Find the fact first; `search` prints IDs, best match first. Default search leaves out facts scoped to other hosts,
+even when it widens across repositories. Use `-in host:NAME` for a named host or `-in all` for all hosts and
+repositories. `-expired` includes facts whose expiry has passed:
 
 ```bash
 memcue search -in all "<words of the fact>"

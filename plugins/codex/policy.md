@@ -17,8 +17,9 @@ Hook child environment does not propagate to later shell calls. Run commands fro
 - Search returns an object with `facts` and optional `hints`, not a bare list. Read both. Facts include `id`, `content`,
   `origin` (optional), `scope` (optional), `created` and `expires` (optional).
   Do not invent source or kind fields in that response. Inspect the configured base history when persisted metadata is needed.
-  Default search includes the repository, host and global facts in a repository; outside a project it searches all
-  off-shelf facts; an empty answer in a repository is widened to every repository and marked `widened`.
+  Default search includes the repository, this host and global facts in a repository. An empty answer widens across
+  repositories and is marked `widened`; outside a project it starts across repositories. Both exclude other hosts.
+  Use `-in host:NAME` or `-in all` to include their facts.
   Use `-in host`, `-in global`, `-in repo:KEY` or `-in all` deliberately.
   Use `-expired` only when investigating expired facts, and `-n` or `-min-score 0` to widen a search.
 - Search first before every write. Use the memcue skill to add, correct or retire facts while working; nothing extracts

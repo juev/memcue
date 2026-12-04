@@ -639,7 +639,9 @@ func (inv *invocation) runSearch(args []string, out io.Writer) error {
 		"leave out a fact whose BM25 is below this share of the best one (0 keeps every fact up to -n)")
 	in := fs.String("in", "", "where to look, comma-separated, a union: global, host (this machine), all (every fact off "+
 		"the shelves), shelf (every shelf), or a scope such as repo:KEY, host:NAME, service:NAME, shelf:SLUG (default: "+
-		"this repository, this host and global in a repository, widened to all when they hold nothing; all elsewhere)")
+		"this repository, this host and global, widened to all repositories when they hold nothing; "+
+		"all repositories elsewhere; excludes other hosts)")
+	wideDefault := fs.Bool("wide-default", false, "start the default search across all repositories, still excluding other hosts")
 	kind := fs.String("kind", "", "only facts of these kinds, comma-separated: "+strings.Join(recall.Kinds, ", "))
 	since := fs.String("since", "", "only facts learnt on or after this day (YYYY-MM-DD)")
 	expired := fs.Bool("expired", false, "include facts whose expiry has passed")
@@ -661,7 +663,7 @@ func (inv *invocation) runSearch(args []string, out io.Writer) error {
 	}
 	q := recall.Query{Text: strings.Join(words, " "), N: *n, MinScore: *minScore,
 		Project: tier.Keys(*cwd, claudeDir(), inv.ctx), Host: currentHost(), In: splitList(*in), Kinds: splitList(*kind), Since: *since,
-		Expired: *expired, AllWords: *allWords}
+		Expired: *expired, AllWords: *allWords, WideDefault: *wideDefault}
 	f, err := q.Filter()
 	if err != nil {
 		return err
@@ -692,7 +694,7 @@ func (inv *invocation) runSearch(args []string, out io.Writer) error {
 		widened := false
 		if len(hits) == 0 && q.NarrowByDefault() {
 			wide := q
-			wide.In = []string{"all"}
+			wide.WideDefault = true
 			if hits, err = recall.Search(s, wide); err != nil {
 				return err
 			}
@@ -708,7 +710,7 @@ func (inv *invocation) runSearch(args []string, out io.Writer) error {
 			hints = append(hints, widenedHint)
 		}
 		if len(hits) == 0 {
-			if len(f.ExcludePrefixes) > 0 && len(f.KeepScopes) == 0 {
+			if slices.Contains(f.ExcludePrefixes, recall.ShelfPrefix) && !slices.ContainsFunc(f.KeepScopes, recall.IsShelf) {
 				hint, err := shelfHint(s, q)
 				if err != nil {
 					return err

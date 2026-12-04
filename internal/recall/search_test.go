@@ -199,7 +199,9 @@ func TestSearchControls(t *testing.T) {
 	}{
 		// By default a session in a repository gets that repository's facts, this host's and the global ones (#418),
 		// and none that has expired.
-		{"default", Query{}, []string{"global rule", "learnt here", "other host", "own repo", "this host"}},
+		{"default", Query{}, []string{"global rule", "learnt here", "own repo", "this host"}},
+		{"wide default", Query{WideDefault: true},
+			[]string{"global rule", "learnt here", "other repo", "own repo", "service", "this host"}},
 		{"project", Query{In: []string{"project"}}, []string{"learnt here", "own repo"}},
 		{"global", Query{In: []string{"global"}}, []string{"global rule", "other host"}},
 		{"host", Query{In: []string{"host"}}, []string{"this host"}},
@@ -336,13 +338,15 @@ func TestResolveReposCountsTheRest(t *testing.T) {
 	}
 }
 
-// Outside a repository the default is the whole base.
+// Outside a repository, search still includes other repositories, but not other hosts.
 func TestSearchDefaultOutsideARepository(t *testing.T) {
 	s := controlBase(t)
 	for _, project := range [][]string{nil, {"dir:/home/me"}} {
-		hits, err := Search(s, Query{Text: "nats", N: 20, Project: project, Today: "2026-10-25"})
-		if err != nil || len(hits) != 7 {
-			t.Errorf("project %q: got %d facts %v, want every live fact", project, len(hits), err)
+		hits, err := Search(s, Query{Text: "nats", N: 20, Project: project, Host: "mac", Today: "2026-10-25"})
+		if err != nil || len(hits) != 6 || slices.ContainsFunc(hits, func(hit store.Hit) bool {
+			return hit.Scope == "host:loft"
+		}) {
+			t.Errorf("project %q: got %v, error %v; want six facts without host:loft", project, hits, err)
 		}
 	}
 }
@@ -506,7 +510,7 @@ func TestQueryFilterShelf(t *testing.T) {
 		keep     []string
 	}{
 		{"all", []string{"all"}, nil, nil, shelves, nil},
-		{"default outside a repository", nil, nil, nil, shelves, nil},
+		{"default outside a repository", nil, nil, nil, []string{ShelfPrefix, "host:"}, []string{"host:mac"}},
 		{"project", []string{"project"}, []string{"repo:example.com/me/app"}, nil, shelves, nil},
 		{"host", []string{"host"}, []string{"host:mac"}, nil, shelves, nil},
 		{"every shelf", []string{"shelf"}, nil, shelves, nil, nil},
@@ -561,7 +565,7 @@ func TestSearchShelf(t *testing.T) {
 		in   []string
 		want []string
 	}{
-		{"default", nil, []string{"global rule", "learnt here", "other host", "own repo", "this host"}},
+		{"default", nil, []string{"global rule", "learnt here", "own repo", "this host"}},
 		{"project", []string{"project"}, []string{"learnt here", "own repo"}},
 		{"all", []string{"all"},
 			[]string{"global rule", "learnt here", "other host", "other repo", "own repo", "service", "this host"}},

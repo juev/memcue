@@ -59,13 +59,14 @@ not yet run for long in daily work.
 
 ## Compatibility
 
-This release candidate is `0.41.4`; the fact-base schema is **9**. Upgrading from 0.40.11 keeps existing fact history,
+This release candidate is `0.41.5`; the fact-base schema is **9**. Upgrading from 0.40.11 keeps existing fact history,
 but older writers can lose the new retirement reason. Stop external Dream schedules, back up the base, and update
 the sync server before replicas and writers. See [Removing Dream](#removing-dream) for rollout and rollback risks.
 All versioned plugin manifests carry the same release version.
 
 | memcue | schema | Claude Code plugin | DSH plugin | Hermes plugin |
 |---|---|---|---|---|
+| 0.41.5 | 9 | 0.41.5 | 0.41.5 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.5 (`hermes-agent` >=0.17.0) |
 | 0.41.4 | 9 | 0.41.4 | 0.41.4 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.4 (`hermes-agent` >=0.17.0) |
 | 0.41.3 | 9 | 0.41.3 | 0.41.3 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.3 (`hermes-agent` >=0.17.0) |
 | 0.41.2 | 9 | 0.41.2 | 0.41.2 (`dsh >=0.2.0-rc.2 <0.3.0`) | 0.41.2 (`hermes-agent` >=0.17.0) |
@@ -301,8 +302,10 @@ the key. A fact written with no scope gets the project its origin names, and `gl
 The project narrows and orders `memcue search`. In a session that works in a repository, search looks at that
 repository's facts (those learnt in it or scoped to it, `repo:<key>`), this host's and the global ones by default
 (#418); when none of them holds a fact, the same search runs over every repository and the answer says so above the
-facts, `"widened": true` in `-json` (#712). Outside a repository, and in the Hermes tool, the default is the whole
-base. `-in all` searches every repository, and `-in host`, `-in global` or a scope such as `-in repo:KEY` name another
+facts, `"widened": true` in `-json` (#712). Outside a repository and in the Hermes tool, the default starts across
+repositories. Default search excludes facts scoped to another host, including after widening and when the fact was
+learnt in the current repository. Use `-in host:NAME` to search another host or `-in all` to include all hosts and
+repositories. `-in host`, `-in global` or a scope such as `-in repo:KEY` name another
 (#409); `-in project` is gone (#712): it hid this host's and the global facts and found nothing the default did not; a key may be the end of the stored one, `-in repo:memcue`, or the tier of an origin,
 `-in repo:_global` (#459). The default was
 measured, not assumed: the project's facts alone answered a question about the host with 1 fact where the whole base
@@ -341,6 +344,13 @@ fact's `scope`, so a fact from the shelf can be told from the rest, and prints o
 included (#453); the Hermes and DSH plugins read both it and the bare array of an older binary.
 
 ## Upgrade
+
+### 0.41.5: exclude other hosts from default recall (#858)
+
+- Default search leaves out facts scoped to another host, including when it widens across repositories. Use
+  `-in host:NAME` or `-in all` to read them.
+- Hermes still starts with all repositories. Update its provider and binary together to get the host filter.
+- No fact-base schema or sync protocol change from 0.41.4.
 
 ### 0.41.4: update the Pi test dependency
 
