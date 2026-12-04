@@ -104,7 +104,11 @@ Hermes runs one external memory provider at a time, so memcue replaces the one y
    hermes config set memory.memcue.state_dir "$HERMES_HOME/memcue/state"
    ```
 
-   `MEMCUE_USAGE_LOG=1` in the gateway's environment still turns the log on as well.
+    `MEMCUE_USAGE_LOG=1` in the gateway's environment still turns the log on as well.
+
+   To record individual search outcomes, enable [local search receipts](../../docs/search-receipts.md) with
+   `hermes config set memory.memcue.search_receipts true`. The provider writes
+   `search-receipts.jsonl` beside `usage.log`; the two settings are independent.
 
 5. Restart Hermes (the gateway, if you run one).
 

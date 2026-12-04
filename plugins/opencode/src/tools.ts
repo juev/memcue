@@ -105,20 +105,38 @@ function output(result: CliResult): ToolResult {
     metadata: { outcome: result.outcome } };
 }
 
-function searchOutput(result: CliResult): ToolResult {
-  output(result);
+export class SearchError extends Error {
+  readonly errorClass: string;
+
+  constructor(message: string, errorClass: string) {
+    super(message);
+    this.errorClass = errorClass;
+  }
+}
+
+function searchOutput(result: CliResult, signal?: AbortSignal): ToolResult {
+  try { output(result); }
+  catch (error) {
+    const message = (error as Error).message;
+    const errorClass = signal?.aborted ? 'cancelled'
+      : result.stderr.split('\n').some(line => /^memcue: command timed out after \d+ ms$/.test(line)) ? 'timeout'
+        : result.outcome === 'not-started' ? 'not_started'
+          : result.exitCode === null ? 'transport' : 'command_failed';
+    throw new SearchError(message, errorClass);
+  }
   let answer: unknown;
   try { answer = JSON.parse(result.stdout); }
-  catch { throw new Error('memcue search returned invalid JSON.'); }
+  catch { throw new SearchError('memcue search returned invalid JSON.', 'invalid_response'); }
   if (answer === null || typeof answer !== 'object' || !('facts' in answer) || !Array.isArray(answer.facts) ||
     !answer.facts.every((fact: unknown) => fact !== null && typeof fact === 'object' &&
       'id' in fact && typeof fact.id === 'string' && 'content' in fact && typeof fact.content === 'string' &&
       'version' in fact && typeof fact.version === 'number' && Number.isInteger(fact.version) && fact.version >= 1)) {
-    throw new Error('memcue search returned a malformed facts object.');
+    throw new SearchError('memcue search returned a malformed facts object.', 'invalid_response');
   }
   const content: ToolResult['content'] = [{ type: 'text', text: JSON.stringify(answer, null, 2) }];
   if (result.stderr) content.push({ type: 'text', text: `memcue diagnostic: ${result.stderr}` });
-  return { content, metadata: { outcome: result.outcome } };
+  return { content, metadata: { outcome: result.outcome, facts: answer.facts.length,
+    widened: 'widened' in answer && answer.widened === true } };
 }
 
 function addOption(args: string[], flag: string, value: string | number | undefined): void {
@@ -158,7 +176,7 @@ export function memoryTools(
       if (params.expired) args.push('-expired');
       if (params.allWords) args.push('-all-words');
       args.push('--', String(params.query));
-      return searchOutput(await run(args, { cwd, signal }));
+      return searchOutput(await run(args, { cwd, signal }), signal);
     }),
     define('memcue_add', 'Store one durable fact, decision or verified pitfall. '
       + 'For pitfalls, require a verified cause and fix plus fresh-checkout reuse; exclude one-off and already resolved incidents. '

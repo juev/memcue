@@ -7,7 +7,7 @@
  */
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { Plugin } from '@opencode/plugin';
 import { MemcueCli, transportConfig } from './cli.ts';
 import { isEnabled, readConfig, type MemcueConfig } from './config.ts';
@@ -15,7 +15,8 @@ import { install, current, pluginVersion } from './install.ts';
 import { MEMORY_INSTRUCTIONS } from './instructions.ts';
 import { memcueRpc, sessionIDOf, type NoticeVariant } from './rpc.ts';
 import { statusText, type SessionStatus } from './status.ts';
-import { memoryTools } from './tools.ts';
+import { memoryTools, SearchError } from './tools.ts';
+import { searchReceipt } from './search-receipts.ts';
 
 /** The oldest binary with the commands, the flags and the outcome receipt this plugin uses. */
 export const MIN_BINARY = '0.36.1';
@@ -79,6 +80,7 @@ export default Plugin.define({
     let problem: string | undefined;
     /** Why the last binary probe failed; a probe that succeeds clears it. */
     let binaryProblem: string | undefined;
+    let binaryVersion: string | null = null;
     let config: MemcueConfig | undefined;
     // Declared before the RPC: `status` answers even when a failed check returns from setup early.
     const sessions = new Map<string, SessionState>();
@@ -115,6 +117,11 @@ export default Plugin.define({
       return stop;
     }
     if (!config.enabled) log('memory is off by configuration.');
+    const receipts = config.searchReceipts
+      ? join(config.stateDir || process.env.MEMCUE_STATE_DIR?.trim() || dirname(logFile()), 'search-receipts.jsonl')
+      : undefined;
+    const receiptsVersion = receipts ? await pluginVersion().catch(() => null) : null;
+    let warnedReceipts = false;
 
     function resolveClient(): Promise<MemcueCli> {
       if (client) return client;
@@ -137,6 +144,8 @@ export default Plugin.define({
         const result = await probe.run(['version', '-minimum', MIN_BINARY], {
           cwd: ctx.location.directory, timeoutMs: 5_000,
         });
+        const version = result.stdout.trim();
+        binaryVersion = /^(?:v?\d+\.\d+\.\d+(?:[-+][\w.+-]+)?|dev)$/.test(version) && version.length <= 80 ? version : null;
         if (result.exitCode !== 0) {
           const detail = (result.stderr || result.stdout).trim();
           binaryProblem = `memcue ${binary} is unavailable or older than ${MIN_BINARY}`
@@ -241,8 +250,8 @@ export default Plugin.define({
     async function authorize(sessionID: string): Promise<{ cwd: string }> {
       const current = await effective(sessionID);
       if (!allowed(current)) {
-        throw new Error('Memcue is off for this session: the user turned it off, or this is a subagent session '
-          + 'without memory.');
+        throw new SearchError('Memcue is off for this session: the user turned it off, or this is a subagent session '
+          + 'without memory.', 'denied');
       }
       await resolveClient();
       return { cwd: current.directory };
@@ -294,7 +303,29 @@ export default Plugin.define({
           name: tool.name,
           description: tool.description,
           input: tool.input,
-          execute: (input, context) => tool.execute(input, { sessionID: context.sessionID, signal: context.signal }),
+          execute: async (input, context) => {
+            const execution = { sessionID: context.sessionID, signal: context.signal };
+            if (tool.name !== 'memcue_search' || !receipts) return tool.execute(input, execution);
+            const finish = searchReceipt(receipts, receiptsVersion, input, context.sessionID);
+            let written = false;
+            try {
+              const answer = await tool.execute(input, execution);
+              const facts = answer.metadata?.facts as number;
+              written = finish(binaryVersion, { outcome: facts ? 'hits' : 'empty', facts,
+                widened: answer.metadata?.widened === true });
+              return answer;
+            } catch (error) {
+              const errorClass = error instanceof SearchError ? error.errorClass
+                : context.signal?.aborted ? 'cancelled' : binaryProblem ? 'not_started' : 'internal';
+              written = finish(binaryVersion, { outcome: 'error', error_class: errorClass });
+              throw error;
+            } finally {
+              if (!written && !warnedReceipts) {
+                warnedReceipts = true;
+                log('search receipts could not be written.');
+              }
+            }
+          },
         });
       }
     });

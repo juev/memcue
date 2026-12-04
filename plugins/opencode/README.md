@@ -43,6 +43,7 @@ Every field is optional; an unknown field is reported in the plugin log and memo
       "facts": "~/memory/facts",
       "stateDir": "~/memory/state",
       "host": "laptop",
+      "searchReceipts": true,
       "subagents": { "defaultEnabled": false, "agents": { "worker": true } }
     }
   }]
@@ -55,6 +56,9 @@ Every field is optional; an unknown field is reported in the plugin log and memo
   Other `MEMCUE_*` variables of OpenCode's environment reach memcue unchanged, so by default OpenCode shares the
   base of the machine's other agents. In server mode (`MEMCUE_SERVER` set) every agent of the machine works on the
   one replica of the server's base, and `facts` does not choose another base.
+- `searchReceipts` — opt in to [local search receipts](../../docs/search-receipts.md). The file is
+  `search-receipts.jsonl` under `stateDir` or `MEMCUE_STATE_DIR`, falling back to
+  `$XDG_STATE_HOME/opencode/memcue` (default `~/.local/state/opencode/memcue`).
 
 ## What the model gets
 

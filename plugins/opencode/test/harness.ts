@@ -23,7 +23,7 @@ export interface HarnessOptions {
 export interface Harness {
   ctx: unknown;
   tools: Map<string, { name: string; description: string; input: Record<string, unknown>;
-    execute: (input: unknown, context: { sessionID: string; signal?: AbortSignal }) => Promise<unknown> }>;
+    execute: (input: unknown, context: { sessionID: string; id?: string; signal?: AbortSignal }) => Promise<unknown> }>;
   commands: Map<string, { name: string; description?: string; execute: (input: {
     sessionID: string; prompt: { text: string }; delivery?: string }) => Promise<void> }>;
   hooks: Record<string, (event: any) => unknown>;
@@ -144,6 +144,7 @@ const sha = (value) => createHash('sha256').update(value).digest('hex');
 
 if (args[0] === 'version') {
   if (process.env.FAKE_VERSION_FAIL === '1') { process.stderr.write('memcue 0.1.0: too old\\n'); process.exit(1); }
+  process.stdout.write('0.41.5\\n');
   process.exit(0);
 }
 if (args[0] === 'session-card') {
@@ -153,6 +154,11 @@ if (args[0] === 'session-card') {
   process.exit(0);
 }
 if (args[0] === 'search') {
+  if (args.at(-1) === 'private-query-error') { process.stderr.write('private-cli-error\\n'); process.exit(2); }
+  if (args.at(-1) === 'private-query-with-hit') {
+    process.stdout.write(JSON.stringify({ facts: [{ id: 'private-fact-id', version: 1, content: 'private-fact-text' }] }));
+    process.exit(0);
+  }
   process.stdout.write(JSON.stringify({ facts: [] }));
   process.exit(0);
 }

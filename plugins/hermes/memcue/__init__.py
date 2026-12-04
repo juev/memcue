@@ -23,7 +23,8 @@ Config, all optional (``memory.memcue`` in config.yaml):
           both at it)
   usage_log: write ``usage.log``, whether a reply used the facts its searches returned (default false; MEMCUE_USAGE_LOG=1 in
           the gateway's environment turns it on too)
-  state_dir: where ``memcue/usage.log`` goes (default: $XDG_STATE_HOME, else ~/.local/state); set here, it needs no
+  search_receipts: write one diagnostic record per memcue_search call (default false)
+  state_dir: where the ``memcue`` logs go (default: $XDG_STATE_HOME, else ~/.local/state); set here, it needs no
           change to the environment of the gateway or its container
 """
 
@@ -39,6 +40,7 @@ import re
 import secrets
 import shutil
 import platform
+import stat
 import subprocess as _subprocess
 import tarfile
 import tempfile
@@ -582,6 +584,14 @@ class MemcueMemoryProvider(MemoryProvider):
         self._lock = threading.Lock()
         self._host = str(self._config.get("host") or "")
         self._usage_log = _on(self._config.get("usage_log"))
+        self._search_receipts = _on(self._config.get("search_receipts"))
+        self._receipt_version = ""
+        if self._search_receipts:
+            try:
+                self._receipt_version = _plugin_version()
+            except OSError:
+                pass
+        self._warned_receipts = False
         self._state_dir = _expand_path(str(self._config.get("state_dir") or ""))
         self._delivered: dict[str, list[dict[str, Any]]] = {}  # session -> facts its searches returned this turn
         self._compat: Optional[bool] = None  # the binary has the commands this provider uses
@@ -974,6 +984,53 @@ class MemcueMemoryProvider(MemoryProvider):
         base = self._state_dir or os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local" / "state")
         return Path(base) / "memcue" / "usage.log"
 
+    def _record_search(self, selector: Any, session: str, started: float, answer: Optional[str]) -> None:
+        """One outcome for the response this tool produced, including any internal floor lookup."""
+        allowed = {"all", "global", "host", "repo", "service", "dir", "shelf", "project"}
+        scopes = {v.strip().lower().partition(":")[0] for v in selector.split(",") if v.strip()} \
+            if isinstance(selector, str) else set()
+        row: dict[str, Any] = {
+            "schema": 1, "time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "caller": "hermes", "call_id": secrets.token_hex(16),
+            "session_ref": hashlib.sha256(session.encode()).hexdigest(),
+            "plugin_version": self._receipt_version or None, "binary_version": None,
+            "scopes": sorted({s if s in allowed else "other" for s in scopes}) or ["default"],
+            "elapsed_ms": round((time.monotonic() - started) * 1000),
+        }
+        version = self._version
+        if len(version) <= 80 and re.fullmatch(r"(?:v?\d+\.\d+\.\d+(?:[-+][\w.+-]+)?|dev)", version, re.ASCII):
+            row["binary_version"] = version
+        decoded = json.loads(answer) if answer is not None else {}
+        facts = decoded.get("facts")
+        if isinstance(facts, list):
+            row.update(outcome="hits" if facts else "empty", facts=len(facts),
+                       below_floor=sum(isinstance(f, dict) and f.get("below_floor") is True for f in facts))
+        elif "result" in decoded:
+            row["outcome"] = "unstructured"  # older CLIs may deliver text without a dependable count
+        else:
+            detail = decoded.get("error", "")
+            error_class = "internal"
+            if re.fullmatch(r"memcue timed out after \d+s", detail):
+                error_class = "timeout"
+            elif detail in ("query is required", "limit must be a positive integer", "words must be all or any"):
+                error_class = "invalid_request"
+            elif detail == "memcue binary not found":
+                error_class = "not_started"
+            elif detail:
+                error_class = "command_failed"
+            row.update(outcome="error", error_class=error_class)
+        path = self._usage_path().with_name("search-receipts.jsonl")
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        flags = os.O_CREAT | os.O_APPEND | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        fd = os.open(path, flags, 0o600)
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077 or info.st_nlink != 1:
+                raise OSError("search receipts require a private, regular file")
+            os.write(fd, (json.dumps(row, separators=(",", ":")) + "\n").encode())
+        finally:
+            os.close(fd)
+
     def _note_usage(self, session: str, reply: str) -> None:
         """Judge the facts this turn's searches returned by whether the reply copied one of their identifiers. It is a
         proxy: a fact can be read and not used, and a reply can use it without quoting a path. Off unless usage_log is
@@ -1162,6 +1219,23 @@ class MemcueMemoryProvider(MemoryProvider):
         return schemas
 
     def handle_tool_call(self, tool_name: str, args: dict[str, Any], **kwargs) -> str:
+        if tool_name != "memcue_search" or not self._search_receipts:
+            return self._handle_tool_call(tool_name, args)
+        started = time.monotonic()
+        session = self._session_id
+        answer = None
+        try:
+            answer = self._handle_tool_call(tool_name, args)
+            return answer
+        finally:
+            try:
+                self._record_search(args.get("in"), session, started, answer)
+            except (OSError, ValueError, TypeError):
+                if not self._warned_receipts:
+                    self._warned_receipts = True
+                    logger.warning("memcue search receipts could not be written")
+
+    def _handle_tool_call(self, tool_name: str, args: dict[str, Any]) -> str:
         def arg(name: str) -> str:
             return str(args.get(name) or "").strip()
 
