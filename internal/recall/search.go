@@ -48,14 +48,16 @@ type Query struct {
 	// In names where to look: "project" (facts of the session's repository, by any of its keys), "global", "host"
 	// (this machine), "all", "shelf" (every shelf), or a scope such as "repo:KEY", "host:NAME", "service:NAME" or
 	// "shelf:SLUG". Several are a union. Empty is "project", "host" and "global" in a session that works in a
-	// repository (#418) and "all" outside one. Only a place that names a shelf reads one: "all" is every fact off the
-	// shelves (#433), and "all,shelf:research" adds that shelf (#532).
-	In       []string
-	Kinds    []string // only facts of these kinds (rule, decision, pitfall, ...)
-	Since    string   // only facts learnt on or after this day, "YYYY-MM-DD"
-	Expired  bool     // keep facts whose expiry has passed; by default they are left out
-	AllWords bool     // a fact must hold every word of the query
-	Today    string   // the day expiry is judged by; empty is today
+	// repository (#418) and all repositories outside one. Default searches exclude other hosts. Only a place
+	// that names a shelf reads one: "all" is every fact off the shelves (#433), and "all,shelf:research" adds it.
+	In []string
+	// WideDefault searches all repositories with the default host restriction, even inside a repository.
+	WideDefault bool
+	Kinds       []string // only facts of these kinds (rule, decision, pitfall, ...)
+	Since       string   // only facts learnt on or after this day, "YYYY-MM-DD"
+	Expired     bool     // keep facts whose expiry has passed; by default they are left out
+	AllWords    bool     // a fact must hold every word of the query
+	Today       string   // the day expiry is judged by; empty is today
 }
 
 // Kinds are the kinds a fact can have, as the extraction writes them.
@@ -86,10 +88,10 @@ func (q Query) Filter() (store.Filter, error) {
 	in := q.In
 	if len(in) == 0 {
 		// A session in a repository searches that repository, this host and the global facts (#418): on a
-		// host-centric base most facts carry the host's scope, and the repository alone (#409) hid them. Outside a
-		// repository a question is as likely about anything, so it searches the whole base.
+		// host-centric base most facts carry the host's scope, and the repository alone (#409) hid them. Without a
+		// repository, after widening, and in a Hermes chat, search across repositories without admitting other hosts.
 		in = []string{"all"}
-		if inRepo(q.Project) {
+		if q.NarrowByDefault() {
 			in = []string{"project", "host", "global"}
 		}
 	}
@@ -141,6 +143,12 @@ func (q Query) Filter() (store.Filter, error) {
 		// back through its origin (#532).
 		f.ExcludePrefixes, f.KeepScopes = []string{ShelfPrefix}, shelves
 	}
+	if len(q.In) == 0 {
+		f.ExcludePrefixes = append(f.ExcludePrefixes, "host:")
+		if q.Host != "" {
+			f.KeepScopes = append(f.KeepScopes, "host:"+q.Host)
+		}
+	}
 	return f, nil
 }
 
@@ -154,9 +162,8 @@ func IsShelf(scope string) bool {
 }
 
 // NarrowByDefault reports whether q searches only the session's repository, this host and the global facts because
-// it named no place: the default inside a repository (#418), which an agent widens with "all" when none of the three
-// has the answer.
-func (q Query) NarrowByDefault() bool { return len(q.In) == 0 && inRepo(q.Project) }
+// it named no place: the default inside a repository (#418), before automatic widening.
+func (q Query) NarrowByDefault() bool { return len(q.In) == 0 && !q.WideDefault && inRepo(q.Project) }
 
 // NamesRepo reports whether In names a repository, "repo:KEY": the only place ResolveRepos changes.
 func (q Query) NamesRepo() bool {

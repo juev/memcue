@@ -216,6 +216,60 @@ func TestSearchDefaultInARepository(t *testing.T) {
 	}
 }
 
+func TestSearchDefaultExcludesForeignHosts(t *testing.T) {
+	dir := env(t)
+	t.Setenv("MEMCUE_HOST", "test-mac")
+	repo := filepath.Join(dir, "shop")
+	key := gitRepo(t, repo)
+
+	own := addFactForTest(t, "-scope", "host:test-mac", "Nats daemon uses the capybara profile.")
+	foreignGlobal := addFactForTest(t, "-origin", "_global 2026-10-25", "-scope", "host:other",
+		"Nats daemon uses the badger profile.")
+	foreignProject := addFactForTest(t, "-origin", key+" 2026-10-25", "-scope", "host:other",
+		"Nats daemon uses the wolverine profile.")
+	otherRepo := addFactForTest(t, "-origin", "example.com/them/lib 2026-10-25", "-scope", "repo:example.com/them/lib",
+		"Nats daemon uses the lynx profile.")
+	foreignOnly := addFactForTest(t, "-origin", "example.com/them/lib 2026-10-25", "-scope", "host:other",
+		"Redis daemon uses the heron profile.")
+
+	for _, tc := range []struct {
+		name    string
+		cwd     string
+		in      string
+		query   string
+		want    []string
+		widened bool
+	}{
+		{"default narrows", repo, "", "nats", []string{own}, false},
+		{"default widens", repo, "", "lynx badger wolverine", []string{otherRepo}, true},
+		{"default finds no eligible fact", repo, "", "heron", nil, false},
+		{"outside Git", dir, "", "nats", []string{own, otherRepo}, false},
+		{"named host", repo, "host:other", "redis", []string{foreignOnly}, false},
+		{"explicit all", repo, "all", "nats", []string{own, foreignGlobal, foreignProject, otherRepo}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out bytes.Buffer
+			if err := runSearch([]string{"-json", "-min-score", "0", "-cwd", tc.cwd, "-in", tc.in, tc.query}, &out); err != nil {
+				t.Fatal(err)
+			}
+			var answer searchAnswer
+			if err := json.Unmarshal(out.Bytes(), &answer); err != nil {
+				t.Fatal(err)
+			}
+			var ids []string
+			for _, fact := range answer.Facts {
+				ids = append(ids, fact.ID)
+			}
+			slices.Sort(ids)
+			slices.Sort(tc.want)
+			if !slices.Equal(ids, tc.want) || answer.Widened != tc.widened {
+				t.Errorf("got %v with widened=%v, want %v with widened=%v; answer: %s",
+					ids, answer.Widened, tc.want, tc.widened, out.String())
+			}
+		})
+	}
+}
+
 // An explicit place is kept as given: an empty -in host answer is not widened (#712).
 func TestSearchExplicitPlaceIsNotWidened(t *testing.T) {
 	dir := env(t)

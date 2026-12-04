@@ -841,10 +841,12 @@ class ProviderTest(unittest.TestCase):
         for bad in ({"kind": "wish"}, {"in": "everywhere"}, {"words": "some"}):
             self.assertIn("error", json.loads(self.p.handle_tool_call("memcue_search", dict(query="caddy", **bad))))
 
-    def test_search_takes_the_whole_base_in_a_repository(self):
-        """memcue searches only the workspace's repository by default; a Hermes chat is not about one (#409)."""
+    def test_search_reads_other_repositories_but_requires_opt_in_for_other_hosts(self):
+        """A chat can span repositories; a fact that applies to another host needs an explicit search."""
         other = self.memcue("add", "-origin", "example.com/them/lib 2026-10-25", "-scope", "repo:example.com/them/lib",
                             "Caddy на server3 держит конфиг в /etc/caddy.")[0].split()[0]
+        foreign = self.memcue("add", "-scope", "host:remote-test",
+                              "Caddy на server3 держит конфиг в /srv/remote/caddy.")[0].split()[0]
         # A repository of its own, not the checkout the test may run in: an installed plugin lies in none (#526). Git
         # config outside it is off, so an insteadOf of the host cannot rewrite its remote; setUp restores the environment.
         os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull, GIT_CONFIG_NOSYSTEM="1")
@@ -853,8 +855,12 @@ class ProviderTest(unittest.TestCase):
         (repo / ".git" / "config").write_text('[remote "origin"]\n\turl = https://example.com/us/app.git\n',
                                               encoding="utf-8")
         self.p._workspace = str(repo)
-        found = json.loads(self.p.handle_tool_call("memcue_search", {"query": "caddy server3"}))
+        found = json.loads(self.p.handle_tool_call("memcue_search", {"query": "caddy server3", "min_score": 0}))
         self.assertEqual([f["id"] for f in found["facts"]], [other])
+        wide = json.loads(self.p.handle_tool_call("memcue_search", {
+            "query": "caddy server3", "min_score": 0, "in": "all",
+        }))
+        self.assertCountEqual([f["id"] for f in wide["facts"]], [other, foreign])
         # -in project is gone (#712): the tool hands memcue's refusal back.
         gone = json.loads(self.p.handle_tool_call("memcue_search", {"query": "caddy server3", "in": "project"}))
         self.assertIn("-in project is gone", gone["error"])
@@ -1161,7 +1167,7 @@ class ProviderTest(unittest.TestCase):
 
     def test_search_scopes_only_a_binary_that_knows_the_flags(self):
         """-cwd and -session appeared in 0.8.0 (#361); an older binary must get the search it understands (#368)."""
-        for version, scoped in (("0.7.0", False), ("0.8.0", True), ("dev", True)):
+        for version, scoped in (("0.7.0", False), ("0.8.0", True), ("0.41.4", True), ("dev", True)):
             with self.subTest(version=version):
                 calls = Path(self.home) / f"search-args-{version}"
                 stub = Path(self.home) / f"search-memcue-{version}"
@@ -1177,6 +1183,9 @@ class ProviderTest(unittest.TestCase):
                 args = calls.read_text(encoding="utf-8").splitlines()
                 self.assertEqual("-cwd" in args, scoped, args)
                 self.assertEqual("-session" in args, scoped, args)
+                self.assertEqual("-wide-default" in args, version == "dev", args)
+                self.assertEqual(args[args.index("-in") + 1] if "-in" in args else None,
+                                 "all" if version == "0.41.4" else None, args)
                 self.assertEqual(args[-2:], ["--", "порт"])
 
     def test_host_config_is_forwarded_to_memcue(self):
