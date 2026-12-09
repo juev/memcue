@@ -254,6 +254,64 @@ class RequestContext(unittest.TestCase):
      self.assertEqual(apply_llm_request_middleware(USER,session_id='rotated-session',api_mode='chat').payload,USER)
     finally:clear_session_cwd()
 
+ def test_native_workspace_selection_binds_pitfalls_search_and_write(self):
+  """#866: the released loader, a real disposable Git checkout and linked worktree, and the actual
+  search/write adapter. A move to the linked worktree keeps the repository; an unbound chat clears it;
+  a bare repo write there is refused, and an explicit verified key is the narrow recovery."""
+  binary=os.environ['MEMCUE_BIN']
+  with tempfile.TemporaryDirectory(prefix='memcue-workspace-') as tmp:
+   home,env=henv(tmp)
+   from unittest.mock import patch
+   with patch.dict(os.environ,env,clear=True):
+    install(home,binary)
+    from hermes_cli.plugins import get_plugin_manager
+    from hermes_cli.middleware import apply_llm_request_middleware
+    from plugins.memory import load_memory_provider
+    from agent.runtime_cwd import set_session_cwd,clear_session_cwd
+    manager=get_plugin_manager();manager.discover_and_load(force=True)
+    provider=load_memory_provider('memcue');self.assertIsNotNone(provider)
+    main=home/'main';linked=home/'linked';plain=home/'plain'
+    subprocess.run(['git','init','-q',str(main)],check=True)
+    subprocess.run(['git','-C',str(main),'remote','add','origin','https://example.invalid/team/workspace.git'],check=True)
+    subprocess.run(['git','-C',str(main),'-c','user.email=fixture@example.invalid','-c','user.name=fixture',
+                    'commit','-q','--allow-empty','-m','init'],check=True)
+    subprocess.run(['git','-C',str(main),'worktree','add','-q',str(linked),'-b','side'],check=True)
+    plain.mkdir()
+    key='example.invalid/team/workspace'
+    pitfall='Main checkout pitfall; apply the full repository workaround.'
+    subprocess.run([binary,'add','-cwd',str(main),'-kind','pitfall','-scope','repo','--',pitfall],
+                   env=dict(env),check=True,stdout=subprocess.DEVNULL)
+    # The provider starts before any workspace is picked: the unbound directory is its cached workspace.
+    provider.initialize('workspace-session',hermes_home=tmp,cwd=str(plain),agent_context='primary')
+    def send(cwd):
+     set_session_cwd(str(cwd))
+     try:return apply_llm_request_middleware({'messages':[{'role':'user','content':'ok'}]},
+                                             session_id='workspace-session',api_mode='chat_completions').payload
+     finally:clear_session_cwd()
+    linked_payload=json.dumps(send(linked));self.assertIn(pitfall,linked_payload,'linked worktree lost the repository pitfall')
+    plain_payload=json.dumps(send(plain));self.assertNotIn(pitfall,plain_payload,'unbound chat kept the prior repository pitfall')
+    self.assertIn('supersedes earlier',plain_payload.lower())
+    self.assertIn(pitfall,json.dumps(send(main)),'returning to the checkout did not restore its pitfall')
+    def call(tool,args,cwd):
+     set_session_cwd(str(cwd))
+     try:return json.loads(provider.handle_tool_call(tool,args))
+     finally:clear_session_cwd()
+    fact='Linked worktree fact: the build uses the common git directory.'
+    added=call('memcue_add',{'content':fact,'scope':'repo'},linked);self.assertIn('result',added,added)
+    found=call('memcue_search',{'query':'common git directory','min_score':0},plain)
+    self.assertIn((fact,f'repo:{key}'),[(f['content'],f.get('scope')) for f in found['facts']],
+                  'a linked-worktree write was not stored under the shared repository key')
+    refused=call('memcue_add',{'content':'Unbound bare repo write.','scope':'repo'},plain)
+    self.assertIn('error',refused);self.assertIn('needs a project',refused['error'])
+    self.assertIn((fact,f'repo:{key}'),[(f['content'],f.get('scope')) for f in
+                  call('memcue_search',{'query':'common git directory','min_score':0},plain)['facts']],
+                  'the refused write changed the stored facts')
+    recovered='Recovered write after naming the verified repository.'
+    ok=call('memcue_add',{'content':recovered,'scope':f'repo:{key}'},plain);self.assertIn('result',ok,ok)
+    found=call('memcue_search',{'query':'verified repository','min_score':0},plain)
+    self.assertIn((recovered,f'repo:{key}'),[(f['content'],f.get('scope')) for f in found['facts']])
+    provider.shutdown()
+
  def test_every_released_transport_takes_the_card_in_the_current_turn_user_message(self):
   """A middleware payload is transport-shaped already: the card joins the turn's own user text."""
   binary=os.environ['MEMCUE_BIN']

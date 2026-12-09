@@ -818,6 +818,18 @@ class MemcueMemoryProvider(MemoryProvider):
         except ImportError:
             return False
 
+    def _workspace_for_call(self) -> str:
+        """Prefer the admitted workspace: trivial turns can skip the prefetch that refreshes the cache."""
+        try:
+            from importlib import import_module
+            runtime_cwd = import_module("agent.runtime_cwd")
+        except ImportError:
+            return self._workspace
+        # Hermes 0.17 exposes only the older accessor; the public resolver also reads TERMINAL_CWD.
+        reader = getattr(runtime_cwd, "scoped_session_cwd", None) or getattr(runtime_cwd, "_session_cwd_override", None)
+        declared = reader() if reader else ""
+        return _project_dir(declared) if declared else self._workspace
+
     def _hints_text(self) -> str:
         """The hints of session-card: what this machine owes an upgrade. Empty output is the usual answer: nothing to say. A cron run gets none: it is a background task, not a
         session of a user."""
@@ -1245,7 +1257,7 @@ class MemcueMemoryProvider(MemoryProvider):
             cmd = ["search", "-json"]
             self._binary_ok()  # asks the version once
             if _version_at_least(self._version, _SCOPED_SEARCH):
-                cmd += ["-cwd", self._workspace or ".", "-session", self._session_id]
+                cmd += ["-cwd", self._workspace_for_call(), "-session", self._session_id]
             limit = self._search_facts  # the key of #372: ten facts were noise on a live base
             raw = args.get("limit")
             # 0 is a value, not an absent key: arg() would turn it into "" and serve the default (#477).
@@ -1324,7 +1336,7 @@ class MemcueMemoryProvider(MemoryProvider):
                 return tool_error("source must be one of: " + ", ".join(_ADD_SOURCES))
             if arg("expires") and arg("no_expires"):
                 return tool_error("expires and no_expires are mutually exclusive")
-            cmd = ["add", "-source", source, "-cwd", self._workspace]
+            cmd = ["add", "-source", source, "-cwd", self._workspace_for_call()]
             if arg("expires"):
                 cmd += ["-expires", arg("expires")]
             if arg("no_expires"):

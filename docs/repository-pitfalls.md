@@ -78,6 +78,10 @@ introduced. A payload with no user text, such as one carrying only tool output, 
 the frame rather than stacking it; failed reads emit an unavailable card and subsequent requests read afresh.
 Compaction and trivial prompts do not depend on turn-entry prefetch. In this mode the provider emits maintenance
 hints and standing memcue instructions, with no duplicate automatic facts in its cached system/prefetch paths.
+The search and write adapter resolves the same per-turn workspace: a native folder pick or project move writes in the
+selected repository, a linked worktree keeps that repository key, and an unbound chat's bare `scope=repo` write is
+refused rather than retried as global; `scope=repo:KEY` or `memcue add -cwd DIR -scope repo` is the deliberate
+recovery. See [the Hermes workspace notes](../plugins/hermes/README.md#chat-workspace-and-unbound-chats).
 
 Legacy 0.15.2 search/tools remain supported, but startup explicitly reports that full automatic delivery requires
 >=0.17.0 plus the companion. Legacy turn-entry retrieval does not claim the full mid-turn contract.
