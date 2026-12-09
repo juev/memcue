@@ -97,8 +97,11 @@ repo`) stores under the named verified key. The failure path is left alone — n
 - A move that happens while a turn is running is honest only for the next turn: the RPC updates the session and the
   live agent, but the already-admitted ContextVar is not rewritten. Reading terminal task cwd instead would make a
   shell `cd` or a per-command `workdir` look like a chat move, which this change deliberately does not do.
-- This Hermes release exposes `scoped_session_cwd`; a runtime that does not expose it falls back to the initialized
-  project. The repository's supported released loader fixture uses the current installed distribution, not a live
-  Desktop RPC process.
+- The first CI run failed the linked-worktree write on Hermes 0.17.0: its wheel has no `scoped_session_cwd`.
+  A trial using `resolve_context_cwd` fixed the linked-worktree fixture but failed two existing precedence controls:
+  it substituted `TERMINAL_CWD` for an initialized session's explicit workspace when no turn override was set.
+  On that release the adapter uses `_session_cwd_override` to read just the admitted workspace. Only an absent
+  override or a runtime without either accessor falls back to the provider's existing workspace. The fixture tests
+  the runtime accessors, not a live Desktop RPC.
 - The new request test exercises `chat_completions`; the pre-existing released-transport test continues to cover
   Responses, Anthropic and Bedrock shapes unchanged. No model compliance or answer quality was measured.

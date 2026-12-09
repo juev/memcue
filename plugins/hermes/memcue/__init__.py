@@ -821,10 +821,13 @@ class MemcueMemoryProvider(MemoryProvider):
     def _workspace_for_call(self) -> str:
         """Prefer the admitted workspace: trivial turns can skip the prefetch that refreshes the cache."""
         try:
-            from agent.runtime_cwd import scoped_session_cwd
-        except ImportError:  # older Hermes
+            from importlib import import_module
+            runtime_cwd = import_module("agent.runtime_cwd")
+        except ImportError:
             return self._workspace
-        declared = scoped_session_cwd()
+        # Hermes 0.17 exposes only the older accessor; the public resolver also reads TERMINAL_CWD.
+        reader = getattr(runtime_cwd, "scoped_session_cwd", None) or getattr(runtime_cwd, "_session_cwd_override", None)
+        declared = reader() if reader else ""
         return _project_dir(declared) if declared else self._workspace
 
     def _hints_text(self) -> str:
