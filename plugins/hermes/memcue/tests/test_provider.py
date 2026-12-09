@@ -1207,6 +1207,75 @@ class ProviderTest(unittest.TestCase):
         p.initialize("s1", hermes_home=self.home, agent_context="primary")
         self.assertEqual(p._workspace, str(repo))
 
+    def test_live_session_workspace_drives_add_and_search(self):
+        """#866: a picker/move that changes the declared session workspace after initialize() must reach
+        the write and search adapter. The cached initialize()/prefetch() project is only a fallback when
+        this Hermes declares no workspace; an unbound workspace is no project, not the previous one."""
+        keys = ("example.invalid/team/a", "example.invalid/team/b")
+        repos = {}
+        for name, key in zip(("a", "b"), keys):
+            d = Path(self.home) / name
+            d.mkdir()
+            subprocess.run(["git", "init", "-q", str(d)], check=True)
+            subprocess.run(["git", "-C", str(d), "remote", "add", "origin",
+                            f"https://{key}.git"], check=True)
+            repos[name] = d
+        plain = Path(self.home) / "plain"
+        plain.mkdir()
+        os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        mod = types.ModuleType("agent.runtime_cwd")
+        current = {"cwd": str(repos["a"])}
+        mod.scoped_session_cwd = lambda: current["cwd"]
+        runtime = unittest.mock.patch.dict(sys.modules, {"agent.runtime_cwd": mod})
+        runtime.start()
+        self.addCleanup(runtime.stop)
+        p = memcue_provider.MemcueMemoryProvider({"binary": BIN})
+        p.initialize("s1", hermes_home=self.home, cwd=str(repos["a"]), agent_context="primary")
+
+        def search(key, query):
+            out = subprocess.run([BIN, "search", "-json", "-min-score", "0", "--", query],
+                                 env=dict(os.environ, MEMCUE_FACTS=p._facts),
+                                 capture_output=True, text=True, check=True).stdout
+            return [f["content"] for f in json.loads(out)["facts"] if f.get("scope") == f"repo:{key}"]
+
+        # The turn scope moved to B after initialize(): the write must land in B, not A.
+        current["cwd"] = str(repos["b"])
+        self.assertEqual(p._workspace_for_call(), str(repos["b"]))
+        added = json.loads(p.handle_tool_call("memcue_add", {
+            "content": "Blue heron nests in repository B.", "scope": "repo"}))
+        self.assertIn("result", added, added)
+        self.assertIn("Blue heron nests in repository B.", search(keys[1], "blue heron"))
+        self.assertEqual(search(keys[0], "blue heron"), [])
+        with unittest.mock.patch.object(p, "_run", wraps=p._run) as native:
+            found = json.loads(p.handle_tool_call("memcue_search", {"query": "blue heron"}))
+            self.assertIn("Blue heron nests in repository B.", [f["content"] for f in found["facts"]])
+        args = next(c.args[0] for c in native.call_args_list if c.args[0][0] == "search")
+        self.assertEqual(args[args.index("-cwd") + 1], str(repos["b"]))
+
+        # A switch back to A writes in A and is visible to search with A's workspace.
+        current["cwd"] = str(repos["a"])
+        added = json.loads(p.handle_tool_call("memcue_add", {
+            "content": "Silver fox lives in repository A.", "scope": "repo"}))
+        self.assertIn("result", added, added)
+        self.assertIn("Silver fox lives in repository A.", search(keys[0], "silver fox"))
+        self.assertEqual(search(keys[1], "silver fox"), [])
+
+        # Unbound: a bare repository scope is refused, not written globally and not sent to the old repo.
+        current["cwd"] = str(plain)
+        self.assertEqual(p._workspace_for_call(), "")
+        refused = json.loads(p.handle_tool_call("memcue_add", {
+            "content": "Copper kettle belongs to no repository.", "scope": "repo"}))
+        self.assertIn("error", refused)
+        self.assertIn("needs a project", refused["error"])
+        self.assertEqual(search(keys[0], "copper kettle"), [])
+        self.assertEqual(search(keys[1], "copper kettle"), [])
+        # Narrow recovery: the model names the verified repository explicitly; still no global fact.
+        recovered = json.loads(p.handle_tool_call("memcue_add", {
+            "content": "Copper kettle belongs to repository B.", "scope": f"repo:{keys[1]}"}))
+        self.assertIn("result", recovered, recovered)
+        self.assertIn("Copper kettle belongs to repository B.", search(keys[1], "copper kettle"))
+        self.assertEqual(search(keys[0], "copper kettle"), [])
+
     def test_search_scopes_only_a_binary_that_knows_the_flags(self):
         """-cwd and -session appeared in 0.8.0 (#361); an older binary must get the search it understands (#368)."""
         for version, scoped in (("0.7.0", False), ("0.8.0", True), ("0.41.4", True), ("dev", True)):

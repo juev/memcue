@@ -18,10 +18,12 @@ memcue fact base:
   minutes. The old settings `session_card` and `session_card_chars` are ignored.
 - **The project** of a session is the git repository its working directory lies in (Hermes passes the session's
   `cwd`), named by its remote as in Claude Code: it names the origin of the facts a session learns, the `repo`
-  scope and the search tie-break. A session Hermes gives no `cwd` (a one-shot `hermes -z` or a
+  scope and the search tie-break. The provider re-reads the workspace for each search and write, so a chat moved
+  with Hermes' own controls (the composer's folder picker, the sidebar's move-to-project) writes to the selected
+  repository, and a linked worktree keeps that repository. A session Hermes gives no `cwd` (a one-shot `hermes -z` or a
   cron run) takes the directory Hermes itself falls back to: `resolve_agent_cwd()`, that is `TERMINAL_CWD` or the
-  process directory (#354). A session whose directory is one of Hermes's own outside git (`/opt/data`,
-  `/opt/hermes`) has no project: its facts keep an empty origin and a `repo` scope is dropped (#347).
+  process directory (#354). A session whose directory is outside Git has no repository project: its facts keep an
+  empty origin and a bare `scope=repo` write is refused (#347).
 - **The model keeps its memory itself** (#494). Before writing, it asks what a later session would do differently
   because it knows the fact. Task progress, completed outcomes, and paths or procedures already documented in the
   repository stay in session history or repository docs. Search first and correct an existing fact instead of adding
@@ -49,6 +51,26 @@ memcue fact base:
   fit the query: a fact far below the best one is left out, so one fitting fact comes alone (#407). `search_facts`
   (default 5, 1–50) sets the most.
   Subagents, cron and flush runs get only `memcue_search`. Supply your own `reason` in the same `memcue_retire` call; the binary records it with the status change.
+
+## Chat workspace and unbound chats
+
+Hermes' own controls select a chat's workspace: the composer's folder picker calls `session.cwd.set`, and the
+sidebar's move-to-project calls `session.workspace.move`. Both update the session record and the live agent's
+session cwd. The provider resolves the project from the workspace bound for the turn on every `memcue_search` and
+`memcue_add`, and `memcue-context` reads the same runtime cwd for every provider request; neither reuses the
+project captured when the provider started. A repository switch therefore writes to the new repository, and a
+linked worktree resolves to the same repository key as its main checkout.
+
+A workspace move is admitted at turn entry. If it happens while a turn is already running, the running turn keeps
+the workspace it was admitted with; the next turn uses the new one. This is deliberate: an absolute `workdir` on one
+terminal command, a `git -C DIR` argument, a shell `cd`, or a repository path mentioned in a prompt is not a chat
+workspace move and never redirects memory.
+
+A chat with no repository workspace has no project. `memcue_add` with bare `scope=repo` is refused there — it is not
+retried automatically and not stored as global. The narrow recovery is to verify the repository and name it
+explicitly, either with `scope=repo:KEY` (the key search returned, or the end of it) or, from the CLI, with
+`memcue add -cwd DIR -scope repo`. `memcue_search` still searches across repositories by default; naming
+`in=repo:KEY` is the explicit lookup when the chat is unbound.
 
 The delivered prompt and tool schemas request new and corrected fact content in English regardless of chat language.
 They preserve identifiers, commands, paths, versions, exact values and verbatim quotes and leave the user's reply
