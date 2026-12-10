@@ -655,6 +655,12 @@ class ProviderTest(unittest.TestCase):
         self.assertIn("kind=rule", line)
         self.assertIn("scope=global", line)
 
+    def test_add_scope_distinguishes_explicit_keys_from_search_suffixes(self):
+        schema = next(s for s in self.p.get_tool_schemas() if s["name"] == "memcue_add")
+        desc = schema["parameters"]["properties"]["scope"]["description"]
+        self.assertIn("full verified repository key", desc)
+        self.assertIn("suffixes are only for search", desc)
+
     def test_the_model_is_told_to_keep_its_memory(self):
         """Nothing is extracted any more (#494): the system prompt tells the model to store what it learns itself."""
         block = self.p.system_prompt_block()

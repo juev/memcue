@@ -19,8 +19,9 @@ broad or one-off match is not current authorization. The `in` property described
 repository-first rule.
 
 The underlying search behavior already matched the intended policy: the default is broad across repositories
-(excluding other hosts and shelves); `in=repo:KEY` narrows to that repository; a stored key's end resolves to the
-same repository; `in=global` reads only global facts; an unknown key is an error naming the stored keys; and `repo:`
+(excluding other hosts and shelves); `in=repo:KEY` matches the repository's scope or origin, not necessarily a fact
+that applies to the current task. Search accepts a stored key's suffix; writes require the full verified key.
+`in=global` reads only global facts; an unknown key is an error naming the stored keys; and `repo:`
 with no key is refused as an unknown place. This issue changes instructions, not the lexical engine, selectors,
 shelf semantics or broad defaults.
 

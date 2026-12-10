@@ -506,7 +506,9 @@ ADD_SCHEMA = _schema(
      "source": "Optional provenance: agent by default for every kind, tool for facts directly shown by a tool, "
      "user for the user's explicit lasting preference or request to remember, or user_confirmed for a conclusion "
      "the user confirmed. A rule or decision kind alone does not establish user provenance.",
-     "scope": "Optional: global, repo (this project only; memcue names it), host:<name> or service:<name>. Use global for a rule or decision of every project; a decision about one project or task is repo.",
+     "scope": "Optional: global, repo (the chat's repository), repo:<key>, host:<name> or service:<name>. "
+              "For an explicit repository write, use the full verified repository key; suffixes are only for search. "
+              "Use global for a rule or decision of every project, not as a fallback for an unbound chat.",
      "shelf": "Optional shelf name, e.g. research: the fact is kept out of ordinary search and found with "
               "in shelf:<name>. For what was read from outside sources; omit scope when you pass it."},
     ["content"])

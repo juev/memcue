@@ -68,9 +68,9 @@ workspace move and never redirects memory.
 
 A chat with no repository workspace has no project. `memcue_add` with bare `scope=repo` is refused there — it is not
 retried automatically and not stored as global. The narrow recovery is to verify the repository and name it
-explicitly, either with `scope=repo:KEY` (the key search returned, or the end of it) or, from the CLI, with
-`memcue add -cwd DIR -scope repo`. `memcue_search` still searches across repositories by default; naming
-`in=repo:KEY` is the explicit lookup when the chat is unbound.
+explicitly, either with `scope=repo:KEY` (the full verified key, not a suffix) or, from the CLI, with
+`memcue add -cwd DIR -scope repo`. A write stores its explicit key literally. `memcue_search` still searches
+across repositories by default; `in=repo:KEY` is the explicit lookup when the chat is unbound and can use a suffix.
 
 The delivered prompt and tool schemas request new and corrected fact content in English regardless of chat language.
 They preserve identifiers, commands, paths, versions, exact values and verbatim quotes and leave the user's reply
