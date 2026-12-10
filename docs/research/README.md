@@ -61,6 +61,7 @@ a source link is not a downloadable copy of the private evidence.
 | [Facts that name a file, at the moment of a Read: the Mac stage, November 2026 (#598)](file-context-598-mac-2026-11.md) |
 | [Hermes: preserve literal memcue frames in string messages (#829)](hermes-context-ownership-829.md) |
 | [Hermes: bind search and writes to the live chat workspace (#866)](hermes-workspace-866.md) |
+| [Hermes: read a known repository's rules before a broad lookup (#867)](hermes-repo-lookup-867.md) |
 | [Hermes per-request pitfall snapshot cost (#831)](hermes-snapshot-cost-831.md) |
 | [Repeated Hermes ranked-search output (#851)](hermes-ranked-search-repeat-851.md) |
 | [Hermes sync and Mac recall, December 2026](hermes-sync-recall-audit-2026-12.md) |

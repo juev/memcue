@@ -871,6 +871,98 @@ class ProviderTest(unittest.TestCase):
                                                                     "in": "repo:example.com/us/app"}))
         self.assertEqual([f["id"] for f in mine["facts"]], [own])
 
+    def test_repository_policy_guides_a_narrow_lookup_and_current_authorization(self):
+        """#867: the shared policy in the note and the search tool says to read a known repository first and
+        separates a historic or broad match from permission for the action. Instruction contract only; this does not
+        measure model compliance."""
+        note = self.p.system_prompt_block()
+        search = memcue_provider.SEARCH_SCHEMA["description"]
+        selector = memcue_provider.SEARCH_SCHEMA["parameters"]["properties"]["in"]["description"]
+        for text in (note, search):
+            with self.subTest(surface=text[:40]):
+                self.assertIn("in=repo:KEY first", text)
+                self.assertIn("read global policy separately when it may apply", text)
+                self.assertIn("only widen when useful", text)
+                self.assertIn("verify the repository or use a key the tool returned", text)
+                self.assertIn("not permission for the current action", text)
+                self.assertIn("Verify current authorization before writes, merges, releases or deletions", text)
+                # The requested repo-first guidance leaves the conditional search and the broad default intact.
+                self.assertIn("when prior context could change the answer or next action", text)
+                self.assertIn("Skip memory lookup for self-contained tasks", text)
+        self.assertIn("in=repo:KEY first", selector)
+
+    def test_two_project_lookup_is_narrow_first_with_a_broad_control(self):
+        """#867: in a real two-repository base, an explicit repo lookup returns the four target facts while the broad
+        default also reaches an unrelated project's one-off instruction; global policy is a separate read."""
+        target = "example.com/target/app"
+        other = "example.com/other/lib"
+
+        target_facts = [
+            "Target app release rule: sign with the target release key.",
+            "Target app release decision: sign releases on the release branch.",
+            "Target app release permission: only release managers sign a release.",
+            "Target app release pitfall: a release fails when the signing key is missing.",
+        ]
+        other_facts = [
+            "Other project one-off release signing exception: the maintainer signs this release.",
+            "Other project release signing rule: sign with the other key.",
+            "Other project release signing decision: sign after the other review.",
+            "Other project release signing permission: the other maintainer signs a release.",
+            "Other project release signing pitfall: the other signing key expires.",
+            "Other project release signing procedure: rotate the other key before a release.",
+        ]
+        global_fact = "Global release policy: tag only after CI."
+        for content in target_facts:
+            self.memcue("add", "-scope", f"repo:{target}", "-kind", "rule", "-source", "user", "--", content)
+        for content in other_facts:
+            self.memcue("add", "-scope", f"repo:{other}", "-kind", "rule", "-source", "user", "--", content)
+        self.memcue("add", "-scope", "global", "-kind", "rule", "-source", "user", "--", global_fact)
+
+        def found(**kw):
+            out = json.loads(self.p.handle_tool_call("memcue_search",
+                                                     dict(query="release signing", min_score="0", limit=20, **kw)))
+            self.assertNotIn("error", out)
+            return [f["content"] for f in out["facts"]]
+
+        broad = found()
+        self.assertEqual(len(broad), len(target_facts) + len(other_facts) + 1, broad)
+        self.assertIn(other_facts[0], broad)
+        self.assertIn(global_fact, broad)
+
+        narrow = found(**{"in": f"repo:{target}"})
+        self.assertCountEqual(narrow, target_facts)
+        self.assertNotIn(other_facts[0], narrow)
+        self.assertNotIn(global_fact, narrow)
+        # The end of a stored key resolves to the same repository and stays narrow.
+        self.assertCountEqual(found(**{"in": "repo:target/app"}), target_facts)
+        # Global policy is not part of a repo read: it is its own lookup.
+        self.assertEqual(found(**{"in": "global"}), [global_fact])
+
+    def test_unknown_or_empty_repository_key_is_an_error_and_names_the_recovery(self):
+        """#867: an unknown key names the stored keys, a keyless repo: is refused, and a base with no stored keys
+        returns no facts; none of these is a broad search, and the default broad search still works."""
+        key = "example.com/target/app"
+        content = "Target app release rule: sign with the target release key."
+        self.memcue("add", "-scope", f"repo:{key}", "-kind", "rule", "-source", "user", "--", content)
+        unknown = json.loads(self.p.handle_tool_call("memcue_search",
+                                                     {"query": "release signing", "in": "repo:missing/key"}))
+        self.assertIn("no stored repository key ends with", unknown["error"])
+        self.assertIn(key, unknown["error"])
+        self.assertNotIn("facts", unknown)
+        empty = json.loads(self.p.handle_tool_call("memcue_search", {"query": "release signing", "in": "repo:"}))
+        self.assertIn("unknown place", empty["error"])
+        self.assertNotIn("facts", empty)
+        broad = json.loads(self.p.handle_tool_call("memcue_search",
+                                                   {"query": "release signing", "min_score": "0"}))
+        self.assertEqual([f["content"] for f in broad["facts"]], [content])
+        # With no stored repository keys there is nothing to resolve: the explicit read is empty, not an error and
+        # not a wide search. A model must verify the repository instead of reading the miss as a policy answer.
+        fresh = memcue_provider.MemcueMemoryProvider({"binary": BIN, "facts": str(Path(self.home) / "fresh.db")})
+        fresh.initialize("s2", hermes_home=str(Path(self.home) / "fresh-home"), agent_context="primary")
+        unresolved = json.loads(fresh.handle_tool_call("memcue_search",
+                                                       {"query": "release signing", "in": f"repo:{key}"}))
+        self.assertEqual(unresolved, {"facts": []})
+
     def test_search_answer_reads_both_shapes(self):
         """search -json is an object with facts and hints (#453); an older binary prints a bare array."""
         self.assertEqual(memcue_provider._search_answer('[{"id": "a"}]'), ([{"id": "a"}], []))

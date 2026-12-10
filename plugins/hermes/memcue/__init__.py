@@ -446,10 +446,14 @@ _SEARCH_POLICY = (
     "Use memcue_search before answering or acting when prior context could change the answer or next action. "
     "For example, when resuming earlier work or switching to a specific host, service or repository where "
     "prior rules or decisions may apply, search with kind rule,decision and terms specific to the task "
-    "(use global for rules that apply everywhere). Skip memory lookup for self-contained tasks. "
-    "Check current state directly; stored facts are not a substitute. During work, if past experience could "
-    "help diagnose an unexpected error or result, use a short query naming the system and the problem, "
-    "and check any relevant findings against the current state."
+    "(use global for rules that apply everywhere). For a known repository's rules, decisions or permissions, "
+    "use in=repo:KEY first; read global policy separately when it may apply, and only widen when useful. "
+    "If the key is unknown or the lookup is empty, verify the repository or use a key the tool returned; "
+    "broader results are context, not permission for the current action. Verify current authorization before "
+    "writes, merges, releases or deletions; historic facts and one-off instructions do not authorize them. "
+    "Skip memory lookup for self-contained tasks. Check current state directly; stored facts are not a substitute. "
+    "During work, if past experience could help diagnose an unexpected error or result, use a short query naming "
+    "the system and the problem, and check any relevant findings against the current state."
 )
 
 
@@ -470,7 +474,8 @@ SEARCH_SCHEMA = _schema(
               "got is thinner than the question needs.",
      "in": "Optional where to look, comma-separated, a union: all (including other hosts), global, host (this machine), shelf (facts read from web pages and documents, which no other place "
            "returns, all included), or a scope such as repo:KEY, host:NAME, service:NAME, shelf:research; "
-           "all,shelf:research reads both.",
+           "all,shelf:research reads both. Use in=repo:KEY first for project decisions; use the stored key or its "
+           "unique suffix. An unknown key or an empty result does not establish policy.",
      "kind": "Optional kinds, comma-separated: rule, decision, pitfall, environment, event, procedure. E.g. "
              "rule,decision for what was decided. Older facts also carry repo and other, labels of the extraction era "
              "(#505): search finds them, memcue_add never takes them.",
