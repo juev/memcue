@@ -124,9 +124,15 @@ OpenClaw had 15/27 at rank one, no stale returns on the nine update/withdrawal c
 
 The [reader script](provider-comparison-871/evidence_reader.py) sent `gpt-6.2-sol` each raw question, explicit project identity, and only the previously measured top-five text results, using the same instruction on all arms. No seed conversation, native workspace bootstrap, memory write, tools, vector stage, or model-generated retries were provided. All 18 [traces](provider-comparison-871/evidence-reader-results.jsonl) completed. OpenClaw gave 5/6 exact decisions; memcue and Holographic 4/6 each. All three returned `UNKNOWN` for the missing cross-language fact `X01`; only OpenClaw's result supplied the paraphrase answer `P01`. All three abstained on the wrong-project case despite exposure to a fact from Acorn. Aggregate input/output tokens were 815/37, 581/35, and 629/35 respectively; median reader-request times were 1,244.5, 1,174.5 and 1,044.0 ms. This isolates how search results affect a common reader, not what OpenClaw itself saves or decides.
 
-## Native model round trip: blocked on separate authorization
+## Native model preflight on the deployed 2026.12.10 build
 
-The hosted standalone package passed CLI indexing and retrieval, but that runner had no model authorization. The environment with the working Hermes subscription client had no OpenClaw CLI on `PATH` and no separately authorized test profile. Do not export an active OAuth grant to CI or import the live Hermes refresh grant into another client. No native OpenClaw model call has been attempted, so neither entitlement to the exact model nor the actual route was verified.
+The already-authorized Gateway on **OpenClaw 2026.12.10 (`0f68edc`)** completed two one-shot synthetic `infer model run --gateway --model openai/gpt-6.2-sol` probes with provider `openai`, the exact model, and the expected reply. The second response recorded 49 input and 8 output tokens and no fallback attempts. This is a newer runtime than the 2026.11.10 keyword experiment; do not pool the results. No new login or credential export was needed for Gateway inference.
+
+The same model did not complete `agent exec` with a temporary workspace and default temporary state. The initial file-write request did not reach a successful model turn. A no-tool probe with the inherited route returned HTTP 401 (missing bearer/basic authentication); explicitly selecting the Codex Responses endpoint returned `No route-compatible authentication source is configured for openai.` The failed routes are distinct from successful Gateway inference. No synthetic memory write was confirmed. A session `cwd` is not a substitute for the agent's configured workspace, and the existing Gateway had only its regular agent. `sessions.create` supports an empty managed worktree, but the upstream test verifies the filesystem binding, not exclusion of the agent-wide memory index from the model context. No turns were sent this way. Scratch paths were removed; the Gateway was still healthy with the same container identity, start time and restart count. Do not use the regular agent's memory for the experiment or copy OAuth state to make the embedded command pass. The remaining prerequisite is an isolated workspace/session path on the authorized Gateway that also excludes production memory, or a separately authorized embedded profile. The independent-profile option below is not a requirement for using the current Gateway.[^40][^41]
+
+## Independent-profile alternative for the pinned 2026.11.10 build
+
+The hosted standalone package passed CLI indexing and retrieval, but that runner had no model authorization. No native model call was attempted on that pinned build. Do not export an active OAuth grant to CI or import the live Hermes refresh grant into another client.
 
 The smallest scoped follow-up is `openclaw agent --local --agent main --session-id <fresh-id> --message <synthetic-message> --json`, with the pinned version, empty scratch workspace/state, and independent OpenClaw-managed Codex OAuth authorization (`openclaw models auth login --provider openai --method device-code`). This is the embedded agent, not a Gateway. Source inspection supports pinning `openai/gpt-6.2-sol`, `agents.defaults.models["openai/gpt-6.2-sol"].agentRuntime.id: "openclaw"`, and an explicit configured model using `openai-chatgpt-responses` at `https://chatgpt.com/backend-api/codex`. The explicit route is a proposed transport setting, not a measured workaround. No fallback model or provider is allowed. Require a completed response with redacted evidence of the model, provider and runtime before scoring.[^37][^38][^39]
 
@@ -140,9 +146,9 @@ Keep Hermes + memcue for now. The observed keyword-search improvement is one cas
 
 | Metric | Value |
 |---|---:|
-| Sources found | 39 |
-| Sources read | 39 |
-| Sources cited | 39 |
+| Sources found | 41 |
+| Sources read | 41 |
+| Sources cited | 41 |
 
 Counts cover the registered bibliography (primary docs, code and release metadata; one row per permalink), not exploratory requests or experiments. Local comparison and prior-stage evidence are identified above.
 
@@ -185,3 +191,5 @@ Counts cover the registered bibliography (primary docs, code and release metadat
 [^37]: OpenClaw, embedded `agent --local` and session behavior. https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/docs/cli/agent.md
 [^38]: OpenClaw, account authorization at the tested tag. https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/docs/providers/openai/authentication.md
 [^39]: OpenClaw, authored model routing policy at the tested tag. https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/extensions/openai/provider-policy-api.ts
+[^40]: OpenClaw 2026.12.10, workspace vs. working directory and bootstrap. https://github.com/openclaw/openclaw/blob/v2026.12.10/docs/gateway/config-agents/workspace-and-bootstrap.md
+[^41]: OpenClaw 2026.12.10, empty-workspace session test. https://github.com/openclaw/openclaw/blob/v2026.12.10/src/gateway/server-methods/sessions-create-empty-workspace.test.ts
