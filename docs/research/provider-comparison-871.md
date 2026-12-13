@@ -71,3 +71,19 @@ python3 docs/research/provider-comparison-871/score.py pilot-explicit.jsonl buil
 ```
 
 Omit `--explicit-scope` to reproduce the first protocol; add `--full` to the explicit-scope protocol for the 36-case development set (or use `--arm` for one matched subset at a time). The strict score always requires exact equality after trimming outer whitespace. `expected_value_with_short_suffix` is a separately labelled, post hoc answer-format diagnostic, not an override to the primary score.
+
+### Full explicit-scope development set
+
+All 108 [case-arm traces](provider-comparison-871/full-hermes-results.jsonl) completed. Every arm used the same full fixture and case order, but arms ran sequentially, not randomized. Each case began with a fresh store containing at most two seed rules; this assesses native write/revise/recall under a quiet memory budget, not accumulation or saturation. Unlike Stage 1, the model could reformulate a query or search repeatedly.
+
+| Arm | Exact decisions | Format misses with the right value | Other misses | Model requests | Input / output tokens | Median read turn |
+|---|---:|---:|---|---:|---:|---:|
+| Built-in notes | 35/36 | 1 | None | 136 | 83,412 / 4,265 | 1,310.5 ms |
+| memcue + notes | 34/36 | 2 | None | 253 | 965,140 / 8,577 | 3,315 ms |
+| Holographic + notes | 34/36 | 1 | `S02` | 147 | 314,047 / 4,742 | 1,508 ms |
+
+All arms said `UNKNOWN` on all nine negatives. All three added a noun to the correct `P03` value; memcue also added one to `X05`. Holographic saved the correct Acorn rule and included it in `S02` prefetch, but the reader said `UNKNOWN` without a search. That miss occurred after retrieval. The pilot supplied a short project name in the reader prompt and the returned rule named the full repo key, so the trace does not establish why the model discarded it.
+
+Built-in notes and Holographic exposed the Acorn rule on all three Junco reads. memcue's three project-first Junco queries excluded the Acorn rule, but on two reads the model explicitly broadened to `all`, exposing it before correctly abstaining. Those searches therefore show the value of an explicit selector, not a permission boundary. The three memcue tool errors were Acorn pre-add lookups against an index that initially knew only Junco; the subsequent writes succeeded. There were no transport or harness errors.
+
+The incumbent did not improve exact-answer accuracy in nearly empty stores and incurred substantially more model requests and repeated input. The absolute totals include tool schema and provider instructions; neither token totals nor wall time alone identifies the causal overhead. The repeat of the six pilot cases inside these 36 is not a held-out result, and agreement on synthetic rules is not enough to remove project-aware memory. The [Mem0 comparison](mem0-oss-871.md#matched-corpus-search-with-real-embeddings) isolates a promising multilingual search mechanism; the [OpenClaw report](openclaw-memory-871.md) separates portable policy tests from runtime-specific behavior.
