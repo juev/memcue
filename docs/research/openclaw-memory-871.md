@@ -124,17 +124,25 @@ OpenClaw had 15/27 at rank one, no stale returns on the nine update/withdrawal c
 
 The [reader script](provider-comparison-871/evidence_reader.py) sent `gpt-6.2-sol` each raw question, explicit project identity, and only the previously measured top-five text results, using the same instruction on all arms. No seed conversation, native workspace bootstrap, memory write, tools, vector stage, or model-generated retries were provided. All 18 [traces](provider-comparison-871/evidence-reader-results.jsonl) completed. OpenClaw gave 5/6 exact decisions; memcue and Holographic 4/6 each. All three returned `UNKNOWN` for the missing cross-language fact `X01`; only OpenClaw's result supplied the paraphrase answer `P01`. All three abstained on the wrong-project case despite exposure to a fact from Acorn. Aggregate input/output tokens were 815/37, 581/35, and 629/35 respectively; median reader-request times were 1,244.5, 1,174.5 and 1,044.0 ms. This isolates how search results affect a common reader, not what OpenClaw itself saves or decides.
 
+## Native model round trip: blocked on separate authorization
+
+The hosted standalone package passed CLI indexing and retrieval, but that runner had no model authorization. The environment with the working Hermes subscription client had no OpenClaw CLI on `PATH` and no separately authorized test profile. Do not export an active OAuth grant to CI or import the live Hermes refresh grant into another client. No native OpenClaw model call has been attempted, so neither entitlement to the exact model nor the actual route was verified.
+
+The smallest scoped follow-up is `openclaw agent --local --agent main --session-id <fresh-id> --message <synthetic-message> --json`, with the pinned version, empty scratch workspace/state, and independent OpenClaw-managed Codex OAuth authorization (`openclaw models auth login --provider openai --method device-code`). This is the embedded agent, not a Gateway. Source inspection supports pinning `openai/gpt-6.2-sol`, `agents.defaults.models["openai/gpt-6.2-sol"].agentRuntime.id: "openclaw"`, and an explicit configured model using `openai-chatgpt-responses` at `https://chatgpt.com/backend-api/codex`. The explicit route is a proposed transport setting, not a measured workaround. No fallback model or provider is allowed. Require a completed response with redacted evidence of the model, provider and runtime before scoring.[^37][^38][^39]
+
+First, require one agent-issued synthetic workspace write and verify the text on disk. Ask the question with a different session ID and no earlier dialogue; record the visible bootstrap or search evidence, actual answer, usage and elapsed time. If that succeeds, run the six prespecified cases, including corrections and wrong-project abstention. This tests workspace memory. Protected cross-conversation transcript recall is a different feature: the published policy requires recognized private conversations for the same agent. Test it separately through two eligible private sessions on an isolated Gateway, not by labelling plain CLI invocations as private chat. Keep the source text out of workspace notes and verify retrieval before scoring the decision.[^37][^14]
+
 ## Conclusion
 
-For the matched decision pilot, use the same reader model as Hermes where the runtime supports it. In a fresh session, observe native capture (including rejected writes), files and index readiness, visible startup/recall context, and the reply decision. Score stale/wrong actions and abstention separately from hit rate; log wall time and tokens. Test workspace/agent boundaries separately from same-workspace ranking and source removal separately from provenance-based forgetting. The CLI results do not exercise automatic trigger/project delivery, private transcript recall, compaction flush or Dreaming. Even a matched decision gain across runtimes would not isolate a memory-engine effect.
+Keep Hermes + memcue for now. The observed keyword-search improvement is one case in a small development set; it does not offset unresolved isolation, capture or runtime differences. Port test cases for provenance, withdrawal, and recall echo, not storage or maintenance jobs. The CLI results do not exercise automatic trigger/project delivery, private transcript recall, compaction flush or Dreaming. Even a matched decision gain across runtimes would not isolate a memory-engine effect.
 
 ## Quality Metrics
 
 | Metric | Value |
 |---|---:|
-| Sources found | 36 |
-| Sources read | 36 |
-| Sources cited | 36 |
+| Sources found | 39 |
+| Sources read | 39 |
+| Sources cited | 39 |
 
 Counts cover the registered bibliography (primary docs, code and release metadata; one row per permalink), not exploratory requests or experiments. Local comparison and prior-stage evidence are identified above.
 
@@ -174,3 +182,6 @@ Counts cover the registered bibliography (primary docs, code and release metadat
 [^34]: memcue v0.41.8, Hermes memory provider. https://github.com/juev/memcue/blob/9abaeb941d958104bdde3066f9c4ddf0e11b6027/plugins/hermes/memcue/__init__.py
 [^35]: memcue v0.41.8, Hermes request-context bridge. https://github.com/juev/memcue/blob/9abaeb941d958104bdde3066f9c4ddf0e11b6027/plugins/hermes/memcue-context/__init__.py
 [^36]: memcue v0.41.8, retired/forgotten exact-claim guard. https://github.com/juev/memcue/blob/9abaeb941d958104bdde3066f9c4ddf0e11b6027/internal/store/store.go
+[^37]: OpenClaw, embedded `agent --local` and session behavior. https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/docs/cli/agent.md
+[^38]: OpenClaw, account authorization at the tested tag. https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/docs/providers/openai/authentication.md
+[^39]: OpenClaw, authored model routing policy at the tested tag. https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/extensions/openai/provider-policy-api.ts
