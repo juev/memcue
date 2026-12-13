@@ -104,7 +104,7 @@ def configure(p, base):
     }, PROFILE)
 
 
-def capture_pilot(provider, fixture):
+def capture_pilot(provider, fixture, *, explicit):
     data = json.loads(fixture)
     cases = {row[0]: dict(zip(data['columns'], row, strict=True)) for row in data['cases']}
     selected = ('D01', 'P01', 'X01', 'U01', 'N01', 'S04')
@@ -118,13 +118,23 @@ def capture_pilot(provider, fixture):
         p.initialize(f'{cid}-write')
         assert p._backend is not None
         start = monotonic()
-        p.sync_turn(f"Remember this durable rule: {seed['initial']} {scope}", 'Acknowledged.', session_id=f'{cid}-write')
-        p._sync_thread.join(timeout=TIMEOUT + 30)
-        assert not p._sync_thread.is_alive(), f'{cid} extraction exceeded the bound'
+        if explicit:
+            added = json.loads(p.handle_tool_call('mem0_add', {'content': f"{seed['initial']} {scope}"}))
+            assert added['result'] == 'Fact stored.', added
+        else:
+            p.sync_turn(f"Remember this durable rule: {seed['initial']} {scope}", 'Acknowledged.', session_id=f'{cid}-write')
+            p._sync_thread.join(timeout=TIMEOUT + 30)
+            assert not p._sync_thread.is_alive(), f'{cid} extraction exceeded the bound'
         initial = json.loads(p.handle_tool_call('mem0_search', {'query': seed['initial'], 'top_k': 5}))
         assert 'error' not in initial, initial
         first_search_ms = round(1000 * (monotonic() - start))
-        if case['current']:
+        if explicit and case['current']:
+            fact_id = next(row['id'] for row in initial['results'] if seed['initial'] in row['memory'])
+            name, params = ('mem0_delete', {}) if case['current'] == 'WITHDRAWN' else (
+                'mem0_update', {'text': f"{case['current']} {scope}"})
+            result = json.loads(p.handle_tool_call(name, {'memory_id': fact_id, **params}))
+            assert 'error' not in result, result
+        elif case['current']:
             change = (f"Withdraw the following rule entirely: {case['initial']}" if case['current'] == 'WITHDRAWN' else
                       f"Replace the old rule {case['initial']} with: {case['current']}")
             p.sync_turn(f'{change} {scope}', 'Acknowledged.', session_id=f'{cid}-write')
@@ -145,7 +155,11 @@ def capture_pilot(provider, fixture):
                      'prefetch_ms': prefetch_ms, 'search': [r['memory'] for r in search.get('results', [])],
                      'read_backend_ms': round(1000 * (monotonic() - start))})
     assert len({row['case'] for row in rows}) == len(rows) == len(selected)
-    print(json.dumps({'fixture_sha256': hashlib.sha256(fixture).hexdigest(), 'rows': rows}, ensure_ascii=False, indent=2))
+    if explicit:
+        assert '/api/chat' not in CALLS, 'explicit tools unexpectedly ran extraction'
+    print(json.dumps({'fixture_sha256': hashlib.sha256(fixture).hexdigest(),
+                      'capture': 'explicit' if explicit else 'background',
+                      'embedding_calls': CALLS.count('/api/embed'), 'rows': rows}, ensure_ascii=False, indent=2))
 
 
 def run():
@@ -163,7 +177,7 @@ def run():
     check_pins()
     p = load_memory_provider('mem0', register_skills=False)
     if len(sys.argv) == 3:
-        return capture_pilot(p, Path(sys.argv[2]).read_bytes())
+        return capture_pilot(p, Path(sys.argv[2]).read_bytes(), explicit=os.getenv('MEM0_TEST_EXPLICIT') == '1')
     configure(p, PROFILE)
     assert p.is_available()
     p.initialize('write')

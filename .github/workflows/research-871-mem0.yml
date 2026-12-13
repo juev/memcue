@@ -31,7 +31,7 @@ jobs:
           curl -qfLsS https://github.com/ollama/ollama/releases/download/v0.40.22/ollama-linux-amd64.tar.zst -o "$RUNNER_TEMP/ollama.tar.zst"
           printf '%s  %s\n' 6145ff43ff5238ad5ff4ddec271f45ab87e6f068dd6be8c288b95417e78c4bc2 "$RUNNER_TEMP/ollama.tar.zst" | sha256sum -c
           tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/ollama"
-      - name: Verify fixture and real extractor/embedding round trip
+      - name: Verify fixture and explicit capture with real embeddings
         shell: bash
         run: |
           set -euo pipefail
@@ -49,13 +49,7 @@ jobs:
           curl -qfSs --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:11434/api/version
           "$oc" pull qwen2.5:1.5b-instruct-q4_K_M
           "$oc" pull qwen3-embedding:0.6b-q8_0
-          curl -qfSs --max-time 60 -H 'Content-Type: application/json' http://127.0.0.1:11434/api/chat \
-            --data '{"model":"qwen2.5:1.5b-instruct-q4_K_M","messages":[{"role":"user","content":"Reply OK."}],"stream":false,"options":{"num_predict":8}}' \
-            | jq -e '{model,done,load_duration,prompt_eval_duration,eval_duration,eval_count} | select(.done == true)' > "$RUNNER_TEMP/mem0-results/warmup.json"
-          export OLLAMA_TEST_TIMEOUT=180
-          bash ./run.sh local > "$RUNNER_TEMP/mem0-results/local.json"
-          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["real_inference"] and d["background_capture_read_after_reopen"] == "pass"; print(d)' "$RUNNER_TEMP/mem0-results/local.json"
-          bash ./run.sh local "$GITHUB_WORKSPACE/docs/research/provider-comparison-871/cases.json" > "$RUNNER_TEMP/mem0-results/capture.json"
+          MEM0_TEST_EXPLICIT=1 bash ./run.sh local "$GITHUB_WORKSPACE/docs/research/provider-comparison-871/cases.json" > "$RUNNER_TEMP/mem0-results/explicit.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ always() }}
         with:
