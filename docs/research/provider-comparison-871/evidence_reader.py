@@ -12,6 +12,7 @@ def main():
     parser.add_argument('openclaw', type=Path)
     parser.add_argument('lexical', type=Path)
     parser.add_argument('--mem0', type=Path)
+    parser.add_argument('--arm', choices=('openclaw', 'memcue', 'holographic', 'mem0'))
     args = parser.parse_args()
     fixture_bytes = Path(__file__).with_name('cases.json').read_bytes()
     fixture = json.loads(fixture_bytes)
@@ -30,6 +31,9 @@ def main():
     }
     if args.mem0:
         tables['mem0'] = {r['case']: r['search'] for r in parse(args.mem0)}
+    if args.arm:
+        assert args.arm in tables, 'the selected arm has no evidence file'
+        tables = {args.arm: tables[args.arm]}
     assert all(set(SAMPLE) <= t.keys() for t in tables.values())
     from hermes_agent.compat import install
     install()

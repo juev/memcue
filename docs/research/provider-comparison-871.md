@@ -57,3 +57,17 @@ No pair failed at transport or harness level. memcue did not save `P01`, `X01`, 
 | Holographic + notes | 6/6 | 27 | 57,536 | 834 | 1,309 ms |
 
 All pairs completed. Two tool-level failures remained: Holographic tried a disallowed tool action in the read phase of `N01`; memcue's initial Acorn selector found only Junco during `S04` capture. Both models subsequently gave the expected answer; neither abstention is proof that the competing rule was automatically isolated. The 18/18 score is a stand validation, not a statistically meaningful tie or evidence of a provider improvement. The pilot's large token differences combine provider instruction sizes, native tool schemas, and repeated tool-loop context.
+
+### Reproducing the model runs
+
+Run with the pinned Hermes Python/runtime and plugin versions above. Set `auth_home` to a Hermes account directory with a usable, already-authorized Codex access credential. Use a newly created empty absolute `h` for every invocation, and absolute paths for `hermes_root`, `hermes_python`, `plugin_root` and `memcue_binary`. The script resolves the credential read-only, allows the pinned Codex route only, and then switches its memory paths to `h` before loading memory providers. Do not run with `-O` (the research runners use assertions for validation).
+
+```sh
+env -i PATH=/usr/bin:/bin HOME="$auth_home" HERMES_HOME="$auth_home" \
+  PYTHONPATH="$hermes_root" PYTHONDONTWRITEBYTECODE=1 GIT_CONFIG_NOSYSTEM=1 \
+  "$hermes_python" docs/research/provider-comparison-871/pilot.py \
+  "$h" "$plugin_root" "$memcue_binary" --explicit-scope > pilot-explicit.jsonl
+python3 docs/research/provider-comparison-871/score.py pilot-explicit.jsonl builtin memcue holographic
+```
+
+Omit `--explicit-scope` to reproduce the first protocol; add `--full` to the explicit-scope protocol for the 36-case development set (or use `--arm` for one matched subset at a time). The strict score always requires exact equality after trimming outer whitespace. `expected_value_with_short_suffix` is a separately labelled, post hoc answer-format diagnostic, not an override to the primary score.
