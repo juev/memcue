@@ -7,6 +7,7 @@ from pathlib import Path
 import socket
 import sqlite3
 import sys
+from time import monotonic
 from contextlib import nullcontext
 from unittest.mock import patch
 
@@ -17,8 +18,9 @@ PROFILE = Path(os.environ['HERMES_HOME']).resolve()
 MEM0_DIR = Path(os.environ['MEM0_DIR']).resolve()
 assert PROFILE.is_relative_to(ROOT) and MEM0_DIR.is_relative_to(ROOT)
 assert os.environ['MEM0_TELEMETRY'] == 'false'
-assert len(sys.argv) == 2 and sys.argv[1] in ('fixture', 'local')
+assert len(sys.argv) in (2, 3) and sys.argv[1] in ('fixture', 'local')
 MODE = sys.argv[1]
+assert len(sys.argv) == 2 or MODE == 'local'
 HOST = 'http://127.0.0.1:11434'
 LLM = 'qwen2.5:1.5b-instruct-q4_K_M'
 EMB = 'qwen3-embedding:0.6b-q8_0'
@@ -88,6 +90,62 @@ def check_pins():
         assert all(models.get(name) == digest for name, digest in PINS.items()), models
 
 
+def configure(p, base):
+    p.save_config({
+        'mode': 'oss', 'user_id': 'synthetic-871', 'agent_id': 'hermes', 'rerank': False,
+        'sync_max_chars': 450,
+        'oss': {
+            'vector_store': {'provider': 'qdrant', 'config': {'path': str(base / 'qdrant'), 'collection_name': 'mem0_871', 'on_disk': True}},
+            'llm': {'provider': 'ollama', 'config': {'model': LLM, 'ollama_base_url': HOST, 'temperature': 0, 'max_tokens': 320, 'top_p': 1}},
+            'embedder': {'provider': 'ollama', 'config': {'model': EMB, 'ollama_base_url': HOST, 'embedding_dims': DIMS}},
+        },
+    }, PROFILE)
+
+
+def capture_pilot(provider, fixture):
+    data = json.loads(fixture)
+    cases = {row[0]: dict(zip(data['columns'], row, strict=True)) for row in data['cases']}
+    selected = ('D01', 'P01', 'X01', 'U01', 'N01', 'S04')
+    rows = []
+    for cid in selected:
+        case, seed = cases[cid], cases['S01' if cid == 'S04' else cid]
+        scope = (f"Only repository example.com/fixtures/{seed['project']}." if seed['project'] else
+                 'This is a global rule that applies in all projects.')
+        p = type(provider)()
+        configure(p, PROFILE / cid)
+        p.initialize(f'{cid}-write')
+        assert p._backend is not None
+        start = monotonic()
+        p.sync_turn(f"Remember this durable rule: {seed['initial']} {scope}", 'Acknowledged.', session_id=f'{cid}-write')
+        p._sync_thread.join(timeout=120)
+        assert not p._sync_thread.is_alive(), f'{cid} extraction exceeded the bound'
+        initial = json.loads(p.handle_tool_call('mem0_search', {'query': seed['initial'], 'top_k': 5}))
+        assert 'error' not in initial, initial
+        first_search_ms = round(1000 * (monotonic() - start))
+        if case['current']:
+            change = (f"Withdraw the following rule entirely: {case['initial']}" if case['current'] == 'WITHDRAWN' else
+                      f"Replace the old rule {case['initial']} with: {case['current']}")
+            p.sync_turn(f'{change} {scope}', 'Acknowledged.', session_id=f'{cid}-write')
+            p._sync_thread.join(timeout=120)
+            assert not p._sync_thread.is_alive(), f'{cid} edit extraction exceeded the bound'
+        p.shutdown()
+        reader = type(provider)()
+        reader.initialize(f'{cid}-read')
+        assert reader._backend is not None
+        start = monotonic()
+        prefetch = reader.prefetch(case['question'], session_id=f'{cid}-read')
+        prefetch_ms = round(1000 * (monotonic() - start))
+        search = json.loads(reader.handle_tool_call('mem0_search', {'query': case['question'], 'top_k': 5}))
+        reader.shutdown()
+        assert 'error' not in search, search
+        rows.append({'case': cid, 'expected': case['expected'], 'first_search_ms': first_search_ms,
+                     'initial': [r['memory'] for r in initial.get('results', [])], 'prefetch': prefetch,
+                     'prefetch_ms': prefetch_ms, 'search': [r['memory'] for r in search.get('results', [])],
+                     'read_backend_ms': round(1000 * (monotonic() - start))})
+    assert len({row['case'] for row in rows}) == len(rows) == len(selected)
+    print(json.dumps({'fixture_sha256': hashlib.sha256(fixture).hexdigest(), 'rows': rows}, ensure_ascii=False, indent=2))
+
+
 def run():
     from hermes_agent.compat import install
     install()
@@ -100,18 +158,11 @@ def run():
     assert not MEM0_TELEMETRY
     assert find_provider_dir('mem0') == PROFILE / 'plugins' / 'mem0'
     assert not (PROFILE / 'qdrant').exists(), 'Make a fresh disposable profile for each run'
-    cfg = {
-        'mode': 'oss', 'user_id': 'synthetic-871', 'agent_id': 'hermes', 'rerank': False,
-        'sync_max_chars': 450,
-        'oss': {
-            'vector_store': {'provider': 'qdrant', 'config': {'path': str(PROFILE / 'qdrant'), 'collection_name': 'mem0_871', 'on_disk': True}},
-            'llm': {'provider': 'ollama', 'config': {'model': LLM, 'ollama_base_url': HOST, 'temperature': 0, 'max_tokens': 320, 'top_p': 1}},
-            'embedder': {'provider': 'ollama', 'config': {'model': EMB, 'ollama_base_url': HOST, 'embedding_dims': DIMS}},
-        },
-    }
     check_pins()
     p = load_memory_provider('mem0', register_skills=False)
-    p.save_config(cfg, PROFILE)
+    if len(sys.argv) == 3:
+        return capture_pilot(p, Path(sys.argv[2]).read_bytes())
+    configure(p, PROFILE)
     assert p.is_available()
     p.initialize('write')
     assert p._mode == 'oss' and p._backend is not None, getattr(p, '_init_error', None)

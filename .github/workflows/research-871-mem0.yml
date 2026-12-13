@@ -51,6 +51,7 @@ jobs:
           "$oc" pull qwen3-embedding:0.6b-q8_0
           bash ./run.sh local > "$RUNNER_TEMP/mem0-results/local.json"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["real_inference"] and d["background_capture_read_after_reopen"] == "pass"; print(d)' "$RUNNER_TEMP/mem0-results/local.json"
+          bash ./run.sh local "$GITHUB_WORKSPACE/docs/research/provider-comparison-871/cases.json" > "$RUNNER_TEMP/mem0-results/capture.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: mem0-smoke-results
