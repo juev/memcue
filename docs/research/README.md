@@ -56,6 +56,7 @@ a source link is not a downloadable copy of the private evidence.
 | Report |
 |---|
 | [A bench that holds the binary to what the docs say, October 2026](bench-2026-10.md) |
+| [Comparing Hermes memory providers on new-session decisions (#871)](provider-comparison-871.md) |
 | [memcue against the old file memory, end to end, October 2026](e2e-files-2026-10.md) |
 | [Facts about a file when the agent reads it: the count before a model call, November 2026 (#598)](file-context-598-2026-11.md) |
 | [Facts that name a file, at the moment of a Read: the Mac stage, November 2026 (#598)](file-context-598-mac-2026-11.md) |

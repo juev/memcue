@@ -1,0 +1,35 @@
+# Comparing Hermes memory providers on new-session decisions (#871)
+
+## Stage 1: offline retrieval diagnostic (2026-12-13)
+
+**No reason to switch on these results.** The two explicit-search arms found the same 17 of 27 target facts in their top five; both omitted all six paraphrase targets and four of six cross-language targets. This does not measure a model's use of memory or declare the systems equivalent.
+
+- **Scope:** memcue 0.41.8 with its installed Hermes provider, Holographic 0.17.4 with external embeddings and auto-extraction off, and the built-in notes store from Hermes Agent 1.0.3 (upstream `0d114645`). Research checkout: `9abaeb941d958104bdde3066f9c4ddf0e11b6027`; the harness used the installed runtime and executable, not a build of this checkout.
+- **Inputs:** [36 fictional cases](provider-comparison-871/cases.json), six each for direct questions, paraphrases, cross-language, updates, abstention, and project boundaries. Both search stores got the same initial texts, updates and withdrawals via their real tool handlers. Each had 31 original records including one neutral Junco distractor, then three withdrawals. The memcue project records were written with repository scope; Holographic used profile scope. Search ran after reopening the providers per case, with the same raw string and requested limit five. Autoprefetch and agent query formulation were not compared. No production notes, database, chat text, inference, or outside embedding service was used.
+- **Oracle:** exact target text at rank 1 or ranks 1–5; negative cases have no target. A return on a negative is exposure to non-answer evidence, not a wrong agent decision. Wrong-project exposure counts the three Junco negatives only; stale return counts the old text on explicitly updated or withdrawn questions. Timings are a single call per case (including memcue's subprocess and tool formatting, excluding initialization), not a cold/warm or service-load benchmark.
+
+| Arm | Hit@1 | Hit@5 | Returns on negatives | Wrong project | Stale on update/withdrawal | Total returned | Median tool call |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| memcue, default wide | 16/27 | 17/27 | 8/9 | 3/3 | 0/9 | 41 | 29.146 ms |
+| Holographic, profile search | 16/27 | 17/27 | 8/9 | 3/3 | 0/9 | 63 | 1.291 ms |
+| memcue, explicit repo selector, six project cases only | 3/3 | 3/3 | 0/3 | 0/3 | — | 3 | 22.063 ms |
+
+Both default searches found 6/6 direct, 0/6 paraphrases, 2/6 cross-language, 6/6 updates, and 3/3 project positives. The hit/miss decisions matched case by case, not just in aggregate. The two cross-language hits shared named Latin-script entities across the languages. The extra results from Holographic did not improve target coverage here. The scope diagnostic shows an available memcue control, not enforced isolation under the default or an evaluation of Holographic's per-chat configuration. A second run on fresh stores reproduced all 78 ranked outputs and classifications; its median timings were 30.722, 1.270, and 22.247 ms respectively.
+
+Built-in notes were not scored as ranked retrieval. The real `MemoryStore` accepted an update and a newly loaded store exposed the latest note (not the old one) in its system snapshot. A separate Holographic initialization smoke confirmed persistence and both explicit search and native prefetch for one fixture. Neither smoke ran a reader model.
+
+## Reproduction and incomplete attempts
+
+[Executable harness](provider-comparison-871/retrieval.py) · [per-case synthetic results](provider-comparison-871/results.json). The fixture hash is embedded in the results. Point the harness at the tested provider packages and executable; pass a fresh empty untracked test directory as all of `HOME`, `HERMES_HOME`, and `XDG_STATE_HOME`. No shell configuration or production credentials are needed. For example, with `h` an absolute path to a new empty test directory and the other path variables set to the tested installations:
+
+```sh
+env -i HOME="$h" HERMES_HOME="$h" XDG_STATE_HOME="$h" PATH=/usr/bin:/bin \
+  PYTHONPATH="$hermes_root" PYTHONDONTWRITEBYTECODE=1 GIT_CONFIG_NOSYSTEM=1 \
+  "$hermes_python" docs/research/provider-comparison-871/retrieval.py "$h" "$plugin_root" "$memcue_binary"
+```
+
+A standalone Holographic smoke initially failed on `hermes_state_wal`; the runtime's own compatibility finder resolved the moved module. Seed attempts before accepted retrieval output hit memcue's secret syntax guard on the fictional review token: the fixture changed the token into a label and the separate fictional password example into a mailbox label. No guard was disabled. A further attempt found that a repo selector for a completely unknown key errors rather than returning an empty list. The final fixture froze a neutral Junco record on both arms to exercise a *known* project with no applicable answer. Those interrupted attempts produced no accepted metric rows.
+
+## Stage 2: model-based capture and use (open)
+
+The next check is a matched new-session agent pilot with the same reader model and a memory-only tool surface. Compare built-in notes alone, memcue plus notes, and Holographic plus notes. Test capture from raw fictional conversations, supersession, and abstention; score answer decisions separately from retrieval, and report actual tokens and turn latency. Keep the production config untouched. A development-set advantage must survive new unseen cases before recommending a provider change.
