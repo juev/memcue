@@ -57,6 +57,7 @@ a source link is not a downloadable copy of the private evidence.
 |---|
 | [A bench that holds the binary to what the docs say, October 2026](bench-2026-10.md) |
 | [Comparing Hermes memory providers on new-session decisions (#871)](provider-comparison-871.md) |
+| [Is memcue redundant with Hermes project skills? (#871)](skills-ablation-871.md) |
 | [OpenClaw native memory and what transfers to Hermes (#871)](openclaw-memory-871.md) |
 | [Mem0 OSS as a Hermes memory arm (#871)](mem0-oss-871.md) |
 | [memcue against the old file memory, end to end, October 2026](e2e-files-2026-10.md) |
