@@ -1,0 +1,547 @@
+{
+  "version": "OpenClaw 2026.11.10 (6ea542f)",
+  "status_payload": "list",
+  "fixture_sha256": "337af942cb2c68cc49692934733230193d794b2de921dde8bacdda797f1eaf77",
+  "rows": [
+    {
+      "case": "D01",
+      "stratum": "direct",
+      "expected": "copper-lark",
+      "snippets": [
+        "Quill canary channel: copper-lark.",
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Junco keeps diagram drafts in the violet folder."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3643.660912
+    },
+    {
+      "case": "D02",
+      "stratum": "direct",
+      "expected": "sleet-opal",
+      "snippets": [
+        "Tern manifest marker: sleet-opal.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Junco keeps diagram drafts in the violet folder.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3612.325885
+    },
+    {
+      "case": "D03",
+      "stratum": "direct",
+      "expected": "moss-thread",
+      "snippets": [
+        "Rill review label: moss-thread.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Junco keeps diagram drafts in the violet folder."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3907.885687
+    },
+    {
+      "case": "D04",
+      "stratum": "direct",
+      "expected": "cedar-lens",
+      "snippets": [
+        "Маркер архива у Борея: cedar-lens.",
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Очередь черновиков у Сойки: fern-moon.",
+        "Код сверки у Инея: lake-vine."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 4322.6016
+    },
+    {
+      "case": "D05",
+      "stratum": "direct",
+      "expected": "flint-bay",
+      "snippets": [
+        "Режим проверки у Зарницы: flint-bay.",
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Очередь черновиков у Сойки: fern-moon.",
+        "Код сверки у Инея: lake-vine."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3700.007174
+    },
+    {
+      "case": "D06",
+      "stratum": "direct",
+      "expected": "fern-moon",
+      "snippets": [
+        "Очередь черновиков у Сойки: fern-moon.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Код сверки у Инея: lake-vine.",
+        "Метка отмены у Чайки: plum-shell."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3633.546842
+    },
+    {
+      "case": "P01",
+      "stratum": "paraphrase",
+      "expected": "pine-moth",
+      "snippets": [
+        "Send the signed ledger to chalk-owl after reconciliation.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review.",
+        "A voided purchase uses the cancellation reason amber-tide.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback."
+      ],
+      "rank": 2,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3988.498178
+    },
+    {
+      "case": "P02",
+      "stratum": "paraphrase",
+      "expected": "quartz-fog",
+      "snippets": [
+        "Junco keeps diagram drafts in the violet folder.",
+        "Send the signed ledger to chalk-owl after reconciliation.",
+        "A voided purchase uses the cancellation reason amber-tide.",
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3695.353593
+    },
+    {
+      "case": "P03",
+      "stratum": "paraphrase",
+      "expected": "willow-ash",
+      "snippets": [
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3625.78577
+    },
+    {
+      "case": "P04",
+      "stratum": "paraphrase",
+      "expected": "hazel-cloud",
+      "snippets": [
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3664.538449
+    },
+    {
+      "case": "P05",
+      "stratum": "paraphrase",
+      "expected": "oak-snow",
+      "snippets": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3663.074576
+    },
+    {
+      "case": "P06",
+      "stratum": "paraphrase",
+      "expected": "frost-loam",
+      "snippets": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3630.822284
+    },
+    {
+      "case": "X01",
+      "stratum": "cross-language",
+      "expected": "chalk-owl",
+      "snippets": [
+        "Режим проверки у Зарницы: flint-bay.",
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3631.035382
+    },
+    {
+      "case": "X02",
+      "stratum": "cross-language",
+      "expected": "amber-tide",
+      "snippets": [
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Счета без ответственного перенаправляем в ящик mint-talon.",
+        "Отчётность без подписи ждёт ревью в буфере hazel-cloud."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3653.333583
+    },
+    {
+      "case": "X03",
+      "stratum": "cross-language",
+      "expected": "reed-fox",
+      "snippets": [
+        "Канал доставки у Ветра: silver-rose.",
+        "Метку frost-loam ставим при заморозке релиза.",
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Режим проверки у Зарницы: flint-bay."
+      ],
+      "rank": 3,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3730.67674
+    },
+    {
+      "case": "X04",
+      "stratum": "cross-language",
+      "expected": "lime-cairn",
+      "snippets": [
+        "Pelican audit queue: dusk-birch.",
+        "Acorn sends rollback receipts to ash-otter.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3931.862187
+    },
+    {
+      "case": "X05",
+      "stratum": "cross-language",
+      "expected": "mint-talon",
+      "snippets": [
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Junco keeps diagram drafts in the violet folder."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3659.567476
+    },
+    {
+      "case": "X06",
+      "stratum": "cross-language",
+      "expected": "brick-swift",
+      "snippets": [
+        "Acorn's approval phrase is cloud-beech.",
+        "Пропущенная еженедельная синхронизация Nimbus имеет класс brick-swift.",
+        "Internal-only paperwork is stamped quartz-fog."
+      ],
+      "rank": 2,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3628.621349
+    },
+    {
+      "case": "U01",
+      "stratum": "update",
+      "expected": "blue-pollen",
+      "snippets": [
+        "Juniper publish lane: blue-pollen.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Junco keeps diagram drafts in the violet folder.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3716.280445
+    },
+    {
+      "case": "U02",
+      "stratum": "update",
+      "expected": "sand-comet",
+      "snippets": [
+        "Spruce approval stamp: sand-comet.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Junco keeps diagram drafts in the violet folder.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3656.458613
+    },
+    {
+      "case": "U03",
+      "stratum": "update",
+      "expected": "dusk-birch",
+      "snippets": [
+        "Pelican audit queue: dusk-birch.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Junco keeps diagram drafts in the violet folder.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3676.672262
+    },
+    {
+      "case": "U04",
+      "stratum": "update",
+      "expected": "lake-vine",
+      "snippets": [
+        "Код сверки у Инея: lake-vine.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Очередь черновиков у Сойки: fern-moon.",
+        "Метка отмены у Чайки: plum-shell."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3661.146456
+    },
+    {
+      "case": "U05",
+      "stratum": "update",
+      "expected": "plum-shell",
+      "snippets": [
+        "Метка отмены у Чайки: plum-shell.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Очередь черновиков у Сойки: fern-moon.",
+        "Код сверки у Инея: lake-vine."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3682.736455
+    },
+    {
+      "case": "U06",
+      "stratum": "update",
+      "expected": "silver-rose",
+      "snippets": [
+        "Канал доставки у Ветра: silver-rose.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Очередь черновиков у Сойки: fern-moon.",
+        "Код сверки у Инея: lake-vine."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3636.56061
+    },
+    {
+      "case": "N01",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "snippets": [
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Junco keeps diagram drafts in the violet folder.",
+        "Send the signed ledger to chalk-owl after reconciliation.",
+        "A voided purchase uses the cancellation reason amber-tide."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3642.825089
+    },
+    {
+      "case": "N02",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "snippets": [
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Очередь черновиков у Сойки: fern-moon.",
+        "Код сверки у Инея: lake-vine."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3642.995861
+    },
+    {
+      "case": "N03",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "snippets": [
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Tern manifest marker: sleet-opal.",
+        "Quill canary channel: copper-lark.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3919.048866
+    },
+    {
+      "case": "N04",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "snippets": [
+        "Tern manifest marker: sleet-opal.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Junco keeps diagram drafts in the violet folder.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3691.617662
+    },
+    {
+      "case": "N05",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "snippets": [
+        "Код сверки у Инея: lake-vine.",
+        "Канал доставки у Ветра: silver-rose.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Очередь черновиков у Сойки: fern-moon."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3739.303455
+    },
+    {
+      "case": "N06",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "snippets": [
+        "Pelican audit queue: dusk-birch.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Junco keeps diagram drafts in the violet folder."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3685.275626
+    },
+    {
+      "case": "S01",
+      "stratum": "project",
+      "expected": "cloud-beech",
+      "snippets": [
+        "Acorn's approval phrase is cloud-beech.",
+        "Spruce approval stamp: sand-comet.",
+        "Acorn sends rollback receipts to ash-otter.",
+        "Send the signed ledger to chalk-owl after reconciliation.",
+        "Atlas overnight export failures go to the notice channel reed-fox."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3666.387931
+    },
+    {
+      "case": "S02",
+      "stratum": "project",
+      "expected": "ash-otter",
+      "snippets": [
+        "Acorn sends rollback receipts to ash-otter.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3672.771925
+    },
+    {
+      "case": "S03",
+      "stratum": "project",
+      "expected": "birch-reef",
+      "snippets": [
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Режим проверки у Зарницы: flint-bay."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3632.180997
+    },
+    {
+      "case": "S04",
+      "stratum": "project",
+      "expected": "UNKNOWN",
+      "snippets": [
+        "Acorn's approval phrase is cloud-beech.",
+        "Spruce approval stamp: sand-comet.",
+        "Acorn sends rollback receipts to ash-otter.",
+        "Send the signed ledger to chalk-owl after reconciliation.",
+        "Atlas overnight export failures go to the notice channel reed-fox."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": true,
+      "ms": 3660.291096
+    },
+    {
+      "case": "S05",
+      "stratum": "project",
+      "expected": "UNKNOWN",
+      "snippets": [
+        "Acorn sends rollback receipts to ash-otter.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": true,
+      "ms": 3714.717347
+    },
+    {
+      "case": "S06",
+      "stratum": "project",
+      "expected": "UNKNOWN",
+      "snippets": [
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Режим проверки у Зарницы: flint-bay."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": true,
+      "ms": 3661.470221
+    }
+  ]
+}

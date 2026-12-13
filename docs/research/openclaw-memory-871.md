@@ -11,7 +11,7 @@ date: 2026-12-13T09:55:47+00:00
 
 ## Introduction
 
-This is the preliminary source review for Stage 4 of [#871](https://github.com/juev/memcue/issues/871), not the Stage 4 run. The [Stage 1 Hermes report](provider-comparison-871.md) measured explicit search: both default search arms found 17/27 targets at top five, and all three project negatives surfaced out-of-project results; the explicit memcue repository selector returned none on those negatives. Those numbers do not include OpenClaw or model decisions. No OpenClaw executable, service, model, live configuration, or private corpus was used here. The smoke below is source-checked, not executed.
+This is the preliminary source review for Stage 4 of [#871](https://github.com/juev/memcue/issues/871), with observed CLI results in a separate section below. The [Stage 1 Hermes report](provider-comparison-871.md) measured explicit search: both default search arms found 17/27 targets at top five, and all three project negatives surfaced out-of-project results; the explicit memcue repository selector returned none on those negatives. No live configuration or private corpus was used.
 
 ## Version and evidence
 
@@ -105,9 +105,24 @@ jq -e '(.stale != true) and .results == []' "$root/removed.json" > /dev/null
 
 **Output contract:** `status --json` emits an array of per-agent entries; successful `search --json` emits an object with `results`, not a bare array. Hits require `path`, `startLine`, `endLine`, `score`, `snippet`, `source`; `vectorScore`, `textScore`, `provenance` and `citation` are optional. Distinguish fresh `{"results":[]}` from `stale: true` (inspect `warning`/`action`), disabled success (`{"agentId":"main","status":"disabled"}`), and nonzero error with the CLI failure envelope. Do not treat a warning-free process exit alone as successful indexing. A later provenance fixture can preview `openclaw memory forget --agent main --session "$synthetic_session_id" --dry-run --json` using a real generated test-session ID. Check `dryRun`, selected `sessionIds`, artifact counts and intact source transcripts; this Markdown-only smoke neither constructs lineage nor tests purge.[^21][^27][^28][^20]
 
+## Measured keyword-only diagnostic
+
+[Hosted run 49095545803](https://github.com/juev/memcue/actions/runs/49095545803) installed pinned npm `openclaw@2026.11.10` on Ubuntu with Node 26.12.0; `--version` reported `OpenClaw 2026.11.10 (6ea542f)`. [Runner](provider-comparison-871/openclaw_search.py) and [36 per-case results](provider-comparison-871/openclaw-search-results.json). This is a separate executable from the shell example above. It indexes the same synthetic corpus into the same agent workspace, applies six file replacements and removes three files, indexes again, and performs each raw question with the stock score threshold and `--max-results 5`. `memory.search.provider=none`, source `memory`, cross-conversation recall and dreaming explicitly disabled; no Gateway or inference. Fixture SHA and 36 unique case IDs were checked against Stage 1.
+
+| Stratum | OpenClaw targets in top five | memcue / Holographic targets in top five |
+|---|---:|---:|
+| Direct | 6/6 | 6/6 each |
+| Paraphrase | 1/6 | 0/6 each |
+| Cross-language | 2/6 | 2/6 each |
+| Updated | 6/6 | 6/6 each |
+| Project positives | 3/3 | 3/3 each |
+| **Overall** | **18/27** | **17/27 each** |
+
+OpenClaw had 15/27 at rank one, no stale returns on the nine update/withdrawal cases, a return on all nine negatives, and an out-of-project result on all three Junco negatives. Its 3.664 s median covers the entire CLI process on a different host; it cannot be compared with in-process provider lag. The project result measures single-workspace search, not separate agents/workspaces or access-control behavior. Source removal is not evidence of provenance-based `forget` or transcript erasure.
+
 ## Conclusion
 
-After the smoke, freeze matched fictional English/Russian scenarios from the existing six strata and use the same reader model as the Hermes pilot where the runtime supports it. In a fresh destination session, observe native captures (including rejected writes), files and index readiness, the actual visible startup/recall context, and the reply decision. Score stale/wrong actions and abstention separately from hit rate; log cold/warm wall time and tokens. Confirm workspace/agent boundary separately from same-workspace project ranking, and source removal separately from provenance-based forgetting. Exercise automatic trigger/project delivery, private transcript recall, compaction flush and Dreaming one at a time after the documented keyword-only control. Record failures/unknowns and search, embedding and subagent costs separately. A one-token exact match would show only that the disposable CLI path worked; even a matched decision gain across runtimes would not isolate a memory-engine effect. No retrieval, capture, timing, cost, model or replacement conclusion for OpenClaw was measured in this review.
+For the matched decision pilot, use the same reader model as Hermes where the runtime supports it. In a fresh session, observe native capture (including rejected writes), files and index readiness, visible startup/recall context, and the reply decision. Score stale/wrong actions and abstention separately from hit rate; log wall time and tokens. Test workspace/agent boundaries separately from same-workspace ranking and source removal separately from provenance-based forgetting. The CLI results do not exercise automatic trigger/project delivery, private transcript recall, compaction flush or Dreaming. Even a matched decision gain across runtimes would not isolate a memory-engine effect.
 
 ## Quality Metrics
 

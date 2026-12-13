@@ -1,0 +1,20 @@
+{
+  "mode": "fixture",
+  "versions": {
+    "mem0ai": "2.2.0",
+    "qdrant-client": "1.20.1",
+    "ollama": "0.6.1"
+  },
+  "embedding_dimensions": 1024,
+  "explicit_write_read": "pass",
+  "background_capture_read_after_reopen": "pass",
+  "native_prefetch_hit": true,
+  "sqlite_integrity": "ok",
+  "ollama_http_paths": {
+    "/api/chat": 1,
+    "/api/embed": 6,
+    "/api/tags": 3,
+    "/api/version": 1
+  },
+  "real_inference": false
+}
