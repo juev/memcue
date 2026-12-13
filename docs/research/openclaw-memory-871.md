@@ -130,6 +130,10 @@ The already-authorized Gateway on **OpenClaw 2026.12.10 (`0f68edc`)** completed 
 
 The same model did not complete `agent exec` with a temporary workspace and default temporary state. The initial file-write request did not reach a successful model turn. A no-tool probe with the inherited route returned HTTP 401 (missing bearer/basic authentication); explicitly selecting the Codex Responses endpoint returned `No route-compatible authentication source is configured for openai.` The failed routes are distinct from successful Gateway inference. No synthetic memory write was confirmed. A session `cwd` is not a substitute for the agent's configured workspace, and the existing Gateway had only its regular agent. `sessions.create` supports an empty managed worktree, but the upstream test verifies the filesystem binding, not exclusion of the agent-wide memory index from the model context. No turns were sent this way. Scratch paths were removed; the Gateway was still healthy with the same container identity, start time and restart count. Do not use the regular agent's memory for the experiment or copy OAuth state to make the embedded command pass. The remaining prerequisite is an isolated workspace/session path on the authorized Gateway that also excludes production memory, or a separately authorized embedded profile. The independent-profile option below is not a requirement for using the current Gateway.[^40][^41]
 
+### Multi-agent deployment preflight
+
+On the authorized Gateway, a read-only inventory found one configured agent and zero channel bindings; both configured chat channels used the sole-agent fallback. In 2026.12.10 that fallback exists only for a one-agent roster. Adding an unbound second agent alone can therefore break delivery to the original agent. A temporary patch with the second agent unbound, the original agent kept as system owner, and both existing channels explicitly bound to the original agent passed `config patch --dry-run --json`. That is schema validation, not a live delivery or auth test. No config patch was applied. If that routing change is approved, apply it atomically with the temporary agent, verify the original routing and the new agent's empty memory sources before the first turn, then undo only the test changes and verify the result.[^42]
+
 ## Independent-profile alternative for the pinned 2026.11.10 build
 
 The hosted standalone package passed CLI indexing and retrieval, but that runner had no model authorization. No native model call was attempted on that pinned build. Do not export an active OAuth grant to CI or import the live Hermes refresh grant into another client.
@@ -146,9 +150,9 @@ Keep Hermes + memcue for now. The observed keyword-search improvement is one cas
 
 | Metric | Value |
 |---|---:|
-| Sources found | 41 |
-| Sources read | 41 |
-| Sources cited | 41 |
+| Sources found | 42 |
+| Sources read | 42 |
+| Sources cited | 42 |
 
 Counts cover the registered bibliography (primary docs, code and release metadata; one row per permalink), not exploratory requests or experiments. Local comparison and prior-stage evidence are identified above.
 
@@ -193,3 +197,4 @@ Counts cover the registered bibliography (primary docs, code and release metadat
 [^39]: OpenClaw, authored model routing policy at the tested tag. https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/extensions/openai/provider-policy-api.ts
 [^40]: OpenClaw 2026.12.10, workspace vs. working directory and bootstrap. https://github.com/openclaw/openclaw/blob/v2026.12.10/docs/gateway/config-agents/workspace-and-bootstrap.md
 [^41]: OpenClaw 2026.12.10, empty-workspace session test. https://github.com/openclaw/openclaw/blob/v2026.12.10/src/gateway/server-methods/sessions-create-empty-workspace.test.ts
+[^42]: OpenClaw 2026.12.10, agent entries and multi-agent routing. https://github.com/openclaw/openclaw/blob/v2026.12.10/docs/gateway/config-agents/entries-and-multi-agent.md
