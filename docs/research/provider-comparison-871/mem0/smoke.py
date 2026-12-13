@@ -21,6 +21,8 @@ assert os.environ['MEM0_TELEMETRY'] == 'false'
 assert len(sys.argv) in (2, 3) and sys.argv[1] in ('fixture', 'local')
 MODE = sys.argv[1]
 assert len(sys.argv) == 2 or MODE == 'local'
+TIMEOUT = int(os.environ.get('OLLAMA_TEST_TIMEOUT', '90'))
+assert 1 <= TIMEOUT <= 180
 HOST = 'http://127.0.0.1:11434'
 LLM = 'qwen2.5:1.5b-instruct-q4_K_M'
 EMB = 'qwen3-embedding:0.6b-q8_0'
@@ -75,7 +77,7 @@ def protect(req):
 
 
 def client(*args, **kwargs):
-    kwargs.update(follow_redirects=False, trust_env=False, timeout=90.0,
+    kwargs.update(follow_redirects=False, trust_env=False, timeout=float(TIMEOUT),
                   event_hooks={'request': [protect]})
     if MODE == 'fixture':
         kwargs['transport'] = httpx.MockTransport(fixture)
@@ -117,7 +119,7 @@ def capture_pilot(provider, fixture):
         assert p._backend is not None
         start = monotonic()
         p.sync_turn(f"Remember this durable rule: {seed['initial']} {scope}", 'Acknowledged.', session_id=f'{cid}-write')
-        p._sync_thread.join(timeout=120)
+        p._sync_thread.join(timeout=TIMEOUT + 30)
         assert not p._sync_thread.is_alive(), f'{cid} extraction exceeded the bound'
         initial = json.loads(p.handle_tool_call('mem0_search', {'query': seed['initial'], 'top_k': 5}))
         assert 'error' not in initial, initial
@@ -126,7 +128,7 @@ def capture_pilot(provider, fixture):
             change = (f"Withdraw the following rule entirely: {case['initial']}" if case['current'] == 'WITHDRAWN' else
                       f"Replace the old rule {case['initial']} with: {case['current']}")
             p.sync_turn(f'{change} {scope}', 'Acknowledged.', session_id=f'{cid}-write')
-            p._sync_thread.join(timeout=120)
+            p._sync_thread.join(timeout=TIMEOUT + 30)
             assert not p._sync_thread.is_alive(), f'{cid} edit extraction exceeded the bound'
         p.shutdown()
         reader = type(provider)()
