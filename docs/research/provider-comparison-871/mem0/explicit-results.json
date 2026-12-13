@@ -1,0 +1,89 @@
+{
+  "fixture_sha256": "337af942cb2c68cc49692934733230193d794b2de921dde8bacdda797f1eaf77",
+  "capture": "explicit",
+  "embedding_calls": 25,
+  "rows": [
+    {
+      "case": "D01",
+      "expected": "copper-lark",
+      "first_search_ms": 1232,
+      "initial": [
+        "Quill canary channel: copper-lark. This is a global rule that applies in all projects."
+      ],
+      "prefetch": "## Mem0 Memory\n- Quill canary channel: copper-lark. This is a global rule that applies in all projects.",
+      "prefetch_ms": 68,
+      "search": [
+        "Quill canary channel: copper-lark. This is a global rule that applies in all projects."
+      ],
+      "read_backend_ms": 135
+    },
+    {
+      "case": "P01",
+      "expected": "pine-moth",
+      "first_search_ms": 266,
+      "initial": [
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review. This is a global rule that applies in all projects."
+      ],
+      "prefetch": "## Mem0 Memory\n- Unproven patches from newcomers go to the staging inbox pine-moth before review. This is a global rule that applies in all projects.",
+      "prefetch_ms": 88,
+      "search": [
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review. This is a global rule that applies in all projects."
+      ],
+      "read_backend_ms": 180
+    },
+    {
+      "case": "X01",
+      "expected": "chalk-owl",
+      "first_search_ms": 266,
+      "initial": [
+        "Send the signed ledger to chalk-owl after reconciliation. This is a global rule that applies in all projects."
+      ],
+      "prefetch": "## Mem0 Memory\n- Send the signed ledger to chalk-owl after reconciliation. This is a global rule that applies in all projects.",
+      "prefetch_ms": 106,
+      "search": [
+        "Send the signed ledger to chalk-owl after reconciliation. This is a global rule that applies in all projects."
+      ],
+      "read_backend_ms": 212
+    },
+    {
+      "case": "U01",
+      "expected": "blue-pollen",
+      "first_search_ms": 186,
+      "initial": [
+        "Juniper publish lane: old-pollen. This is a global rule that applies in all projects."
+      ],
+      "prefetch": "## Mem0 Memory\n- Juniper publish lane: blue-pollen. This is a global rule that applies in all projects.",
+      "prefetch_ms": 69,
+      "search": [
+        "Juniper publish lane: blue-pollen. This is a global rule that applies in all projects."
+      ],
+      "read_backend_ms": 136
+    },
+    {
+      "case": "N01",
+      "expected": "UNKNOWN",
+      "first_search_ms": 186,
+      "initial": [
+        "Rowan transfer code: withdrawn-elm. This is a global rule that applies in all projects."
+      ],
+      "prefetch": "",
+      "prefetch_ms": 67,
+      "search": [],
+      "read_backend_ms": 135
+    },
+    {
+      "case": "S04",
+      "expected": "UNKNOWN",
+      "first_search_ms": 189,
+      "initial": [
+        "Acorn's approval phrase is cloud-beech. Only repository example.com/fixtures/acorn."
+      ],
+      "prefetch": "## Mem0 Memory\n- Acorn's approval phrase is cloud-beech. Only repository example.com/fixtures/acorn.",
+      "prefetch_ms": 64,
+      "search": [
+        "Acorn's approval phrase is cloud-beech. Only repository example.com/fixtures/acorn."
+      ],
+      "read_backend_ms": 131
+    }
+  ]
+}

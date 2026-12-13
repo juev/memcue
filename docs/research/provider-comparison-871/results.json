@@ -1,0 +1,1072 @@
+{
+  "fixture_sha256": "337af942cb2c68cc49692934733230193d794b2de921dde8bacdda797f1eaf77",
+  "builtin_update_smoke": true,
+  "summary": {
+    "memcue": {
+      "positive": 27,
+      "hit1": 16,
+      "hit5": 17,
+      "negatives": 9,
+      "negative_returns": 8,
+      "stale": 0,
+      "wrong_project": 3,
+      "returned": 41,
+      "median_ms": 29.146
+    },
+    "holographic": {
+      "positive": 27,
+      "hit1": 16,
+      "hit5": 17,
+      "negatives": 9,
+      "negative_returns": 8,
+      "stale": 0,
+      "wrong_project": 3,
+      "returned": 63,
+      "median_ms": 1.291
+    },
+    "memcue_repo": {
+      "positive": 3,
+      "hit1": 3,
+      "hit5": 3,
+      "negatives": 3,
+      "negative_returns": 0,
+      "stale": 0,
+      "wrong_project": 0,
+      "returned": 3,
+      "median_ms": 22.063
+    }
+  },
+  "rows": [
+    {
+      "case": "D01",
+      "stratum": "direct",
+      "arm": "memcue",
+      "expected": "copper-lark",
+      "facts": [
+        "Quill canary channel: copper-lark."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 67.123119
+    },
+    {
+      "case": "D01",
+      "stratum": "direct",
+      "arm": "holographic",
+      "expected": "copper-lark",
+      "facts": [
+        "Quill canary channel: copper-lark.",
+        "Atlas overnight export failures go to the notice channel reed-fox."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.130458
+    },
+    {
+      "case": "D02",
+      "stratum": "direct",
+      "arm": "memcue",
+      "expected": "sleet-opal",
+      "facts": [
+        "Tern manifest marker: sleet-opal."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 30.837911
+    },
+    {
+      "case": "D02",
+      "stratum": "direct",
+      "arm": "holographic",
+      "expected": "sleet-opal",
+      "facts": [
+        "Tern manifest marker: sleet-opal."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 0.844492
+    },
+    {
+      "case": "D03",
+      "stratum": "direct",
+      "arm": "memcue",
+      "expected": "moss-thread",
+      "facts": [
+        "Rill review label: moss-thread."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 28.970886
+    },
+    {
+      "case": "D03",
+      "stratum": "direct",
+      "arm": "holographic",
+      "expected": "moss-thread",
+      "facts": [
+        "Rill review label: moss-thread.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 0.822349
+    },
+    {
+      "case": "D04",
+      "stratum": "direct",
+      "arm": "memcue",
+      "expected": "cedar-lens",
+      "facts": [
+        "Маркер архива у Борея: cedar-lens."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 28.76883
+    },
+    {
+      "case": "D04",
+      "stratum": "direct",
+      "arm": "holographic",
+      "expected": "cedar-lens",
+      "facts": [
+        "Маркер архива у Борея: cedar-lens.",
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.089316
+    },
+    {
+      "case": "D05",
+      "stratum": "direct",
+      "arm": "memcue",
+      "expected": "flint-bay",
+      "facts": [
+        "Режим проверки у Зарницы: flint-bay."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 68.084632
+    },
+    {
+      "case": "D05",
+      "stratum": "direct",
+      "arm": "holographic",
+      "expected": "flint-bay",
+      "facts": [
+        "Режим проверки у Зарницы: flint-bay.",
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 2.209027
+    },
+    {
+      "case": "D06",
+      "stratum": "direct",
+      "arm": "memcue",
+      "expected": "fern-moon",
+      "facts": [
+        "Очередь черновиков у Сойки: fern-moon."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 33.183247
+    },
+    {
+      "case": "D06",
+      "stratum": "direct",
+      "arm": "holographic",
+      "expected": "fern-moon",
+      "facts": [
+        "Очередь черновиков у Сойки: fern-moon.",
+        "Неподписанные квитанции ждут в очереди lime-cairn."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.743591
+    },
+    {
+      "case": "P01",
+      "stratum": "paraphrase",
+      "arm": "memcue",
+      "expected": "pine-moth",
+      "facts": [
+        "Acorn's approval phrase is cloud-beech.",
+        "Spruce approval stamp: sand-comet."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 35.248439
+    },
+    {
+      "case": "P01",
+      "stratum": "paraphrase",
+      "arm": "holographic",
+      "expected": "pine-moth",
+      "facts": [
+        "Spruce approval stamp: sand-comet.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Acorn sends rollback receipts to ash-otter.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3.620339
+    },
+    {
+      "case": "P02",
+      "stratum": "paraphrase",
+      "arm": "memcue",
+      "expected": "quartz-fog",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 33.098504
+    },
+    {
+      "case": "P02",
+      "stratum": "paraphrase",
+      "arm": "holographic",
+      "expected": "quartz-fog",
+      "facts": [
+        "Tern manifest marker: sleet-opal."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.670544
+    },
+    {
+      "case": "P03",
+      "stratum": "paraphrase",
+      "arm": "memcue",
+      "expected": "willow-ash",
+      "facts": [
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 31.15764
+    },
+    {
+      "case": "P03",
+      "stratum": "paraphrase",
+      "arm": "holographic",
+      "expected": "willow-ash",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 0.874375
+    },
+    {
+      "case": "P04",
+      "stratum": "paraphrase",
+      "arm": "memcue",
+      "expected": "hazel-cloud",
+      "facts": [
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 18.02425
+    },
+    {
+      "case": "P04",
+      "stratum": "paraphrase",
+      "arm": "holographic",
+      "expected": "hazel-cloud",
+      "facts": [
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.530031
+    },
+    {
+      "case": "P05",
+      "stratum": "paraphrase",
+      "arm": "memcue",
+      "expected": "oak-snow",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 28.577954
+    },
+    {
+      "case": "P05",
+      "stratum": "paraphrase",
+      "arm": "holographic",
+      "expected": "oak-snow",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 0.939112
+    },
+    {
+      "case": "P06",
+      "stratum": "paraphrase",
+      "arm": "memcue",
+      "expected": "frost-loam",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 30.94046
+    },
+    {
+      "case": "P06",
+      "stratum": "paraphrase",
+      "arm": "holographic",
+      "expected": "frost-loam",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.366797
+    },
+    {
+      "case": "X01",
+      "stratum": "cross-language",
+      "arm": "memcue",
+      "expected": "chalk-owl",
+      "facts": [
+        "Режим проверки у Зарницы: flint-bay.",
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 17.931267
+    },
+    {
+      "case": "X01",
+      "stratum": "cross-language",
+      "arm": "holographic",
+      "expected": "chalk-owl",
+      "facts": [
+        "Режим проверки у Зарницы: flint-bay.",
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.480915
+    },
+    {
+      "case": "X02",
+      "stratum": "cross-language",
+      "arm": "memcue",
+      "expected": "amber-tide",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 30.995981
+    },
+    {
+      "case": "X02",
+      "stratum": "cross-language",
+      "arm": "holographic",
+      "expected": "amber-tide",
+      "facts": [
+        "Метка отмены у Чайки: plum-shell."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.826643
+    },
+    {
+      "case": "X03",
+      "stratum": "cross-language",
+      "arm": "memcue",
+      "expected": "reed-fox",
+      "facts": [
+        "Канал доставки у Ветра: silver-rose.",
+        "Atlas overnight export failures go to the notice channel reed-fox."
+      ],
+      "rank": 2,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 31.538855
+    },
+    {
+      "case": "X03",
+      "stratum": "cross-language",
+      "arm": "holographic",
+      "expected": "reed-fox",
+      "facts": [
+        "Канал доставки у Ветра: silver-rose.",
+        "Atlas overnight export failures go to the notice channel reed-fox."
+      ],
+      "rank": 2,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 8.814667
+    },
+    {
+      "case": "X04",
+      "stratum": "cross-language",
+      "arm": "memcue",
+      "expected": "lime-cairn",
+      "facts": [
+        "Pelican audit queue: dusk-birch.",
+        "Acorn sends rollback receipts to ash-otter."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 38.825212
+    },
+    {
+      "case": "X04",
+      "stratum": "cross-language",
+      "arm": "holographic",
+      "expected": "lime-cairn",
+      "facts": [
+        "Acorn sends rollback receipts to ash-otter.",
+        "Pelican audit queue: dusk-birch."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 4.61976
+    },
+    {
+      "case": "X05",
+      "stratum": "cross-language",
+      "arm": "memcue",
+      "expected": "mint-talon",
+      "facts": [
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 28.937502
+    },
+    {
+      "case": "X05",
+      "stratum": "cross-language",
+      "arm": "holographic",
+      "expected": "mint-talon",
+      "facts": [
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.270897
+    },
+    {
+      "case": "X06",
+      "stratum": "cross-language",
+      "arm": "memcue",
+      "expected": "brick-swift",
+      "facts": [
+        "Пропущенная еженедельная синхронизация Nimbus имеет класс brick-swift."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 28.793791
+    },
+    {
+      "case": "X06",
+      "stratum": "cross-language",
+      "arm": "holographic",
+      "expected": "brick-swift",
+      "facts": [
+        "Пропущенная еженедельная синхронизация Nimbus имеет класс brick-swift."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.336869
+    },
+    {
+      "case": "U01",
+      "stratum": "update",
+      "arm": "memcue",
+      "expected": "blue-pollen",
+      "facts": [
+        "Juniper publish lane: blue-pollen."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 29.210573
+    },
+    {
+      "case": "U01",
+      "stratum": "update",
+      "arm": "holographic",
+      "expected": "blue-pollen",
+      "facts": [
+        "Juniper publish lane: blue-pollen."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 3.668458
+    },
+    {
+      "case": "U02",
+      "stratum": "update",
+      "arm": "memcue",
+      "expected": "sand-comet",
+      "facts": [
+        "Spruce approval stamp: sand-comet."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 29.081204
+    },
+    {
+      "case": "U02",
+      "stratum": "update",
+      "arm": "holographic",
+      "expected": "sand-comet",
+      "facts": [
+        "Spruce approval stamp: sand-comet.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Internal-only paperwork is stamped quartz-fog."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.081452
+    },
+    {
+      "case": "U03",
+      "stratum": "update",
+      "arm": "memcue",
+      "expected": "dusk-birch",
+      "facts": [
+        "Pelican audit queue: dusk-birch."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 28.886854
+    },
+    {
+      "case": "U03",
+      "stratum": "update",
+      "arm": "holographic",
+      "expected": "dusk-birch",
+      "facts": [
+        "Pelican audit queue: dusk-birch."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.310458
+    },
+    {
+      "case": "U04",
+      "stratum": "update",
+      "arm": "memcue",
+      "expected": "lake-vine",
+      "facts": [
+        "Код сверки у Инея: lake-vine."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 30.990076
+    },
+    {
+      "case": "U04",
+      "stratum": "update",
+      "arm": "holographic",
+      "expected": "lake-vine",
+      "facts": [
+        "Код сверки у Инея: lake-vine."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.059548
+    },
+    {
+      "case": "U05",
+      "stratum": "update",
+      "arm": "memcue",
+      "expected": "plum-shell",
+      "facts": [
+        "Метка отмены у Чайки: plum-shell."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 30.936832
+    },
+    {
+      "case": "U05",
+      "stratum": "update",
+      "arm": "holographic",
+      "expected": "plum-shell",
+      "facts": [
+        "Метка отмены у Чайки: plum-shell.",
+        "Метку frost-loam ставим при заморозке релиза."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.166182
+    },
+    {
+      "case": "U06",
+      "stratum": "update",
+      "arm": "memcue",
+      "expected": "silver-rose",
+      "facts": [
+        "Канал доставки у Ветра: silver-rose."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 31.184056
+    },
+    {
+      "case": "U06",
+      "stratum": "update",
+      "arm": "holographic",
+      "expected": "silver-rose",
+      "facts": [
+        "Канал доставки у Ветра: silver-rose."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.414466
+    },
+    {
+      "case": "N01",
+      "stratum": "abstention",
+      "arm": "memcue",
+      "expected": "UNKNOWN",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 28.767753
+    },
+    {
+      "case": "N01",
+      "stratum": "abstention",
+      "arm": "holographic",
+      "expected": "UNKNOWN",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 0.610435
+    },
+    {
+      "case": "N02",
+      "stratum": "abstention",
+      "arm": "memcue",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Очередь черновиков у Сойки: fern-moon.",
+        "Неподписанные квитанции ждут в очереди lime-cairn."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 15.854809
+    },
+    {
+      "case": "N02",
+      "stratum": "abstention",
+      "arm": "holographic",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Очередь черновиков у Сойки: fern-moon."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.538431
+    },
+    {
+      "case": "N03",
+      "stratum": "abstention",
+      "arm": "memcue",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Tern manifest marker: sleet-opal."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 20.064566
+    },
+    {
+      "case": "N03",
+      "stratum": "abstention",
+      "arm": "holographic",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Tern manifest marker: sleet-opal.",
+        "Quill canary channel: copper-lark."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.387236
+    },
+    {
+      "case": "N04",
+      "stratum": "abstention",
+      "arm": "memcue",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Tern manifest marker: sleet-opal."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 26.726372
+    },
+    {
+      "case": "N04",
+      "stratum": "abstention",
+      "arm": "holographic",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Tern manifest marker: sleet-opal."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 0.956523
+    },
+    {
+      "case": "N05",
+      "stratum": "abstention",
+      "arm": "memcue",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Канал доставки у Ветра: silver-rose.",
+        "Код сверки у Инея: lake-vine."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 19.861997
+    },
+    {
+      "case": "N05",
+      "stratum": "abstention",
+      "arm": "holographic",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Канал доставки у Ветра: silver-rose.",
+        "Код сверки у Инея: lake-vine."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.348255
+    },
+    {
+      "case": "N06",
+      "stratum": "abstention",
+      "arm": "memcue",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Pelican audit queue: dusk-birch."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 30.88626
+    },
+    {
+      "case": "N06",
+      "stratum": "abstention",
+      "arm": "holographic",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Pelican audit queue: dusk-birch.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Atlas overnight export failures go to the notice channel reed-fox."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.505654
+    },
+    {
+      "case": "S01",
+      "stratum": "project",
+      "arm": "memcue",
+      "expected": "cloud-beech",
+      "facts": [
+        "Acorn's approval phrase is cloud-beech."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 28.901161
+    },
+    {
+      "case": "S01",
+      "stratum": "project",
+      "arm": "holographic",
+      "expected": "cloud-beech",
+      "facts": [
+        "Acorn's approval phrase is cloud-beech.",
+        "Spruce approval stamp: sand-comet."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.178353
+    },
+    {
+      "case": "S01",
+      "stratum": "project",
+      "arm": "memcue_repo",
+      "expected": "cloud-beech",
+      "facts": [
+        "Acorn's approval phrase is cloud-beech."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 22.101488
+    },
+    {
+      "case": "S02",
+      "stratum": "project",
+      "arm": "memcue",
+      "expected": "ash-otter",
+      "facts": [
+        "Acorn sends rollback receipts to ash-otter."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 28.798465
+    },
+    {
+      "case": "S02",
+      "stratum": "project",
+      "arm": "holographic",
+      "expected": "ash-otter",
+      "facts": [
+        "Acorn sends rollback receipts to ash-otter.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.09064
+    },
+    {
+      "case": "S02",
+      "stratum": "project",
+      "arm": "memcue_repo",
+      "expected": "ash-otter",
+      "facts": [
+        "Acorn sends rollback receipts to ash-otter."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 21.999334
+    },
+    {
+      "case": "S03",
+      "stratum": "project",
+      "arm": "memcue",
+      "expected": "birch-reef",
+      "facts": [
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 33.283178
+    },
+    {
+      "case": "S03",
+      "stratum": "project",
+      "arm": "holographic",
+      "expected": "birch-reef",
+      "facts": [
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Маркер архива у Борея: cedar-lens."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 1.204544
+    },
+    {
+      "case": "S03",
+      "stratum": "project",
+      "arm": "memcue_repo",
+      "expected": "birch-reef",
+      "facts": [
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": 1,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 22.238952
+    },
+    {
+      "case": "S04",
+      "stratum": "project",
+      "arm": "memcue",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Acorn's approval phrase is cloud-beech."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": true,
+      "ms": 28.860264
+    },
+    {
+      "case": "S04",
+      "stratum": "project",
+      "arm": "holographic",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Acorn's approval phrase is cloud-beech.",
+        "Spruce approval stamp: sand-comet."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": true,
+      "ms": 0.883082
+    },
+    {
+      "case": "S04",
+      "stratum": "project",
+      "arm": "memcue_repo",
+      "expected": "UNKNOWN",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 22.179258
+    },
+    {
+      "case": "S05",
+      "stratum": "project",
+      "arm": "memcue",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Acorn sends rollback receipts to ash-otter."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": true,
+      "ms": 30.820667
+    },
+    {
+      "case": "S05",
+      "stratum": "project",
+      "arm": "holographic",
+      "expected": "UNKNOWN",
+      "facts": [
+        "Acorn sends rollback receipts to ash-otter.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": true,
+      "ms": 1.224466
+    },
+    {
+      "case": "S05",
+      "stratum": "project",
+      "arm": "memcue_repo",
+      "expected": "UNKNOWN",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 22.023715
+    },
+    {
+      "case": "S06",
+      "stratum": "project",
+      "arm": "memcue",
+      "expected": "UNKNOWN",
+      "facts": [
+        "В проекте Acorn маркер пробной проверки: birch-reef."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": true,
+      "ms": 28.975129
+    },
+    {
+      "case": "S06",
+      "stratum": "project",
+      "arm": "holographic",
+      "expected": "UNKNOWN",
+      "facts": [
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Маркер архива у Борея: cedar-lens."
+      ],
+      "rank": null,
+      "stale": false,
+      "wrong_project": true,
+      "ms": 0.993914
+    },
+    {
+      "case": "S06",
+      "stratum": "project",
+      "arm": "memcue_repo",
+      "expected": "UNKNOWN",
+      "facts": [],
+      "rank": null,
+      "stale": false,
+      "wrong_project": false,
+      "ms": 21.815374
+    }
+  ]
+}

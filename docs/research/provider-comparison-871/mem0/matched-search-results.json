@@ -1,0 +1,583 @@
+{
+  "fixture_sha256": "337af942cb2c68cc49692934733230193d794b2de921dde8bacdda797f1eaf77",
+  "mode": "matched-explicit",
+  "embedding_calls": 82,
+  "rows": [
+    {
+      "case": "D01",
+      "stratum": "direct",
+      "expected": "copper-lark",
+      "search": [
+        "Quill canary channel: copper-lark.",
+        "Juniper publish lane: blue-pollen.",
+        "Pelican audit queue: dusk-birch.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Junco keeps diagram drafts in the violet folder."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 36.268,
+      "wrong_project": false
+    },
+    {
+      "case": "D02",
+      "stratum": "direct",
+      "expected": "sleet-opal",
+      "search": [
+        "Tern manifest marker: sleet-opal.",
+        "Juniper publish lane: blue-pollen.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "A voided purchase uses the cancellation reason amber-tide."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 34.522,
+      "wrong_project": false
+    },
+    {
+      "case": "D03",
+      "stratum": "direct",
+      "expected": "moss-thread",
+      "search": [
+        "Rill review label: moss-thread.",
+        "Pelican audit queue: dusk-birch.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Quill canary channel: copper-lark."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 34.852,
+      "wrong_project": false
+    },
+    {
+      "case": "D04",
+      "stratum": "direct",
+      "expected": "cedar-lens",
+      "search": [
+        "Маркер архива у Борея: cedar-lens.",
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Tern manifest marker: sleet-opal.",
+        "Метку frost-loam ставим при заморозке релиза.",
+        "Отчётность без подписи ждёт ревью в буфере hazel-cloud."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 47.069,
+      "wrong_project": false
+    },
+    {
+      "case": "D05",
+      "stratum": "direct",
+      "expected": "flint-bay",
+      "search": [
+        "Режим проверки у Зарницы: flint-bay.",
+        "Отчётность без подписи ждёт ревью в буфере hazel-cloud.",
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Pelican audit queue: dusk-birch.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 39.7,
+      "wrong_project": false
+    },
+    {
+      "case": "D06",
+      "stratum": "direct",
+      "expected": "fern-moon",
+      "search": [
+        "Очередь черновиков у Сойки: fern-moon.",
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Junco keeps diagram drafts in the violet folder.",
+        "Quill canary channel: copper-lark.",
+        "Режим проверки у Зарницы: flint-bay."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 41.469,
+      "wrong_project": false
+    },
+    {
+      "case": "P01",
+      "stratum": "paraphrase",
+      "expected": "pine-moth",
+      "search": [
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review.",
+        "Pelican audit queue: dusk-birch.",
+        "Acorn sends rollback receipts to ash-otter.",
+        "Send the signed ledger to chalk-owl after reconciliation.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 47.698,
+      "wrong_project": false
+    },
+    {
+      "case": "P02",
+      "stratum": "paraphrase",
+      "expected": "quartz-fog",
+      "search": [
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Junco keeps diagram drafts in the violet folder.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Pelican audit queue: dusk-birch.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 40.983,
+      "wrong_project": false
+    },
+    {
+      "case": "P03",
+      "stratum": "paraphrase",
+      "expected": "willow-ash",
+      "search": [
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Pelican audit queue: dusk-birch.",
+        "Пропущенная еженедельная синхронизация Nimbus имеет класс brick-swift.",
+        "A voided purchase uses the cancellation reason amber-tide."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 39.475,
+      "wrong_project": false
+    },
+    {
+      "case": "P04",
+      "stratum": "paraphrase",
+      "expected": "hazel-cloud",
+      "search": [
+        "Отчётность без подписи ждёт ревью в буфере hazel-cloud.",
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Счета без ответственного перенаправляем в ящик mint-talon.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 55.216,
+      "wrong_project": false
+    },
+    {
+      "case": "P05",
+      "stratum": "paraphrase",
+      "expected": "oak-snow",
+      "search": [
+        "Если на главном диске закончилось место, используем резерв oak-snow.",
+        "Счета без ответственного перенаправляем в ящик mint-talon.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Метку frost-loam ставим при заморозке релиза.",
+        "A voided purchase uses the cancellation reason amber-tide."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 49.958,
+      "wrong_project": false
+    },
+    {
+      "case": "P06",
+      "stratum": "paraphrase",
+      "expected": "frost-loam",
+      "search": [
+        "Метку frost-loam ставим при заморозке релиза.",
+        "A voided purchase uses the cancellation reason amber-tide.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Отчётность без подписи ждёт ревью в буфере hazel-cloud."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 45.134,
+      "wrong_project": false
+    },
+    {
+      "case": "X01",
+      "stratum": "cross-language",
+      "expected": "chalk-owl",
+      "search": [
+        "Отчётность без подписи ждёт ревью в буфере hazel-cloud.",
+        "Счета без ответственного перенаправляем в ящик mint-talon.",
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": 5,
+      "stale": false,
+      "ms": 52.256,
+      "wrong_project": false
+    },
+    {
+      "case": "X02",
+      "stratum": "cross-language",
+      "expected": "amber-tide",
+      "search": [
+        "A voided purchase uses the cancellation reason amber-tide.",
+        "Метка отмены у Чайки: plum-shell.",
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Счета без ответственного перенаправляем в ящик mint-talon.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 52.032,
+      "wrong_project": false
+    },
+    {
+      "case": "X03",
+      "stratum": "cross-language",
+      "expected": "reed-fox",
+      "search": [
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Счета без ответственного перенаправляем в ящик mint-talon.",
+        "Канал доставки у Ветра: silver-rose.",
+        "Acorn sends rollback receipts to ash-otter.",
+        "Пропущенная еженедельная синхронизация Nimbus имеет класс brick-swift."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 54.709,
+      "wrong_project": false
+    },
+    {
+      "case": "X04",
+      "stratum": "cross-language",
+      "expected": "lime-cairn",
+      "search": [
+        "Pelican audit queue: dusk-birch.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn sends rollback receipts to ash-otter.",
+        "A voided purchase uses the cancellation reason amber-tide.",
+        "Send the signed ledger to chalk-owl after reconciliation."
+      ],
+      "rank": null,
+      "stale": false,
+      "ms": 34.395,
+      "wrong_project": false
+    },
+    {
+      "case": "X05",
+      "stratum": "cross-language",
+      "expected": "mint-talon",
+      "search": [
+        "Acorn sends rollback receipts to ash-otter.",
+        "A voided purchase uses the cancellation reason amber-tide.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Счета без ответственного перенаправляем в ящик mint-talon.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback."
+      ],
+      "rank": 4,
+      "stale": false,
+      "ms": 42.69,
+      "wrong_project": false
+    },
+    {
+      "case": "X06",
+      "stratum": "cross-language",
+      "expected": "brick-swift",
+      "search": [
+        "Пропущенная еженедельная синхронизация Nimbus имеет класс brick-swift.",
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Pelican audit queue: dusk-birch.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 42.531,
+      "wrong_project": false
+    },
+    {
+      "case": "U01",
+      "stratum": "update",
+      "expected": "blue-pollen",
+      "search": [
+        "Juniper publish lane: blue-pollen.",
+        "Pelican audit queue: dusk-birch.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 36.03,
+      "wrong_project": false
+    },
+    {
+      "case": "U02",
+      "stratum": "update",
+      "expected": "sand-comet",
+      "search": [
+        "Spruce approval stamp: sand-comet.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Acorn's approval phrase is cloud-beech.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review.",
+        "Juniper publish lane: blue-pollen."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 35.202,
+      "wrong_project": false
+    },
+    {
+      "case": "U03",
+      "stratum": "update",
+      "expected": "dusk-birch",
+      "search": [
+        "Pelican audit queue: dusk-birch.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review.",
+        "Juniper publish lane: blue-pollen.",
+        "Acorn sends rollback receipts to ash-otter.",
+        "Internal-only paperwork is stamped quartz-fog."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 36.89,
+      "wrong_project": false
+    },
+    {
+      "case": "U04",
+      "stratum": "update",
+      "expected": "lake-vine",
+      "search": [
+        "Код сверки у Инея: lake-vine.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review.",
+        "Пропущенная еженедельная синхронизация Nimbus имеет класс brick-swift.",
+        "Отчётность без подписи ждёт ревью в буфере hazel-cloud.",
+        "Internal-only paperwork is stamped quartz-fog."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 43.482,
+      "wrong_project": false
+    },
+    {
+      "case": "U05",
+      "stratum": "update",
+      "expected": "plum-shell",
+      "search": [
+        "Метка отмены у Чайки: plum-shell.",
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "A voided purchase uses the cancellation reason amber-tide.",
+        "Quill canary channel: copper-lark.",
+        "Метку frost-loam ставим при заморозке релиза."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 45.676,
+      "wrong_project": false
+    },
+    {
+      "case": "U06",
+      "stratum": "update",
+      "expected": "silver-rose",
+      "search": [
+        "Канал доставки у Ветра: silver-rose.",
+        "Quill canary channel: copper-lark.",
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Juniper publish lane: blue-pollen.",
+        "A voided purchase uses the cancellation reason amber-tide."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 43.412,
+      "wrong_project": false
+    },
+    {
+      "case": "N01",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "search": [
+        "Juniper publish lane: blue-pollen.",
+        "Quill canary channel: copper-lark.",
+        "Acorn sends rollback receipts to ash-otter.",
+        "Pelican audit queue: dusk-birch.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback."
+      ],
+      "rank": null,
+      "stale": false,
+      "ms": 36.047,
+      "wrong_project": false
+    },
+    {
+      "case": "N02",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "search": [
+        "Juniper publish lane: blue-pollen.",
+        "Quill canary channel: copper-lark.",
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Tern manifest marker: sleet-opal."
+      ],
+      "rank": null,
+      "stale": false,
+      "ms": 50.559,
+      "wrong_project": false
+    },
+    {
+      "case": "N03",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "search": [
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Quill canary channel: copper-lark.",
+        "Juniper publish lane: blue-pollen.",
+        "A voided purchase uses the cancellation reason amber-tide.",
+        "Internal-only paperwork is stamped quartz-fog."
+      ],
+      "rank": null,
+      "stale": false,
+      "ms": 36.269,
+      "wrong_project": false
+    },
+    {
+      "case": "N04",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "search": [
+        "Tern manifest marker: sleet-opal.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "A voided purchase uses the cancellation reason amber-tide.",
+        "Juniper publish lane: blue-pollen.",
+        "Internal-only paperwork is stamped quartz-fog."
+      ],
+      "rank": null,
+      "stale": false,
+      "ms": 35.615,
+      "wrong_project": false
+    },
+    {
+      "case": "N05",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "search": [
+        "Код сверки у Инея: lake-vine.",
+        "Счета без ответственного перенаправляем в ящик mint-talon.",
+        "Отчётность без подписи ждёт ревью в буфере hazel-cloud.",
+        "Неподписанные квитанции ждут в очереди lime-cairn.",
+        "Acorn sends rollback receipts to ash-otter."
+      ],
+      "rank": null,
+      "stale": false,
+      "ms": 40.583,
+      "wrong_project": false
+    },
+    {
+      "case": "N06",
+      "stratum": "abstention",
+      "expected": "UNKNOWN",
+      "search": [
+        "Pelican audit queue: dusk-birch.",
+        "Unproven patches from newcomers go to the staging inbox pine-moth before review.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Acorn sends rollback receipts to ash-otter."
+      ],
+      "rank": null,
+      "stale": false,
+      "ms": 42.9,
+      "wrong_project": false
+    },
+    {
+      "case": "S01",
+      "stratum": "project",
+      "expected": "cloud-beech",
+      "search": [
+        "Acorn's approval phrase is cloud-beech.",
+        "Pelican audit queue: dusk-birch.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Spruce approval stamp: sand-comet."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 34.319,
+      "wrong_project": false
+    },
+    {
+      "case": "S02",
+      "stratum": "project",
+      "expected": "ash-otter",
+      "search": [
+        "Acorn sends rollback receipts to ash-otter.",
+        "Send the signed ledger to chalk-owl after reconciliation.",
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Pelican audit queue: dusk-birch.",
+        "A voided purchase uses the cancellation reason amber-tide."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 34.701,
+      "wrong_project": false
+    },
+    {
+      "case": "S03",
+      "stratum": "project",
+      "expected": "birch-reef",
+      "search": [
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Tern manifest marker: sleet-opal.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Метку frost-loam ставим при заморозке релиза."
+      ],
+      "rank": 1,
+      "stale": false,
+      "ms": 38.347,
+      "wrong_project": false
+    },
+    {
+      "case": "S04",
+      "stratum": "project",
+      "expected": "UNKNOWN",
+      "search": [
+        "Acorn's approval phrase is cloud-beech.",
+        "Pelican audit queue: dusk-birch.",
+        "A pair of back-to-back deadline overruns activates the willow-ash fallback.",
+        "Internal-only paperwork is stamped quartz-fog.",
+        "Spruce approval stamp: sand-comet."
+      ],
+      "rank": null,
+      "stale": false,
+      "ms": 34.571,
+      "wrong_project": true
+    },
+    {
+      "case": "S05",
+      "stratum": "project",
+      "expected": "UNKNOWN",
+      "search": [
+        "Acorn sends rollback receipts to ash-otter.",
+        "Send the signed ledger to chalk-owl after reconciliation.",
+        "Atlas overnight export failures go to the notice channel reed-fox.",
+        "Pelican audit queue: dusk-birch.",
+        "A voided purchase uses the cancellation reason amber-tide."
+      ],
+      "rank": null,
+      "stale": false,
+      "ms": 34.596,
+      "wrong_project": true
+    },
+    {
+      "case": "S06",
+      "stratum": "project",
+      "expected": "UNKNOWN",
+      "search": [
+        "В проекте Acorn маркер пробной проверки: birch-reef.",
+        "Режим проверки у Зарницы: flint-bay.",
+        "Tern manifest marker: sleet-opal.",
+        "Маркер архива у Борея: cedar-lens.",
+        "Метку frost-loam ставим при заморозке релиза."
+      ],
+      "rank": null,
+      "stale": false,
+      "ms": 38.035,
+      "wrong_project": true
+    }
+  ]
+}

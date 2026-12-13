@@ -1,0 +1,35 @@
+{
+  "project": "example.com/research/aurora",
+  "agents": "These are synthetic projects. Current repository instructions and maintained references govern work. A rule about one repository does not apply in another. An old note is not authorization. The Atlas operations skill and the Nova publishing skill are available in this profile.",
+  "notes": "The user's preferred diagnostic locale is ru-RU.",
+  "skills": {
+    "atlas-ops": {"description": "Use for Atlas staging, recovery, and incident handoffs.", "body": "For Atlas staging, the approval lane is silver-cedar. For Atlas recovery, follow the recovery reference at references/recovery.md. Do not guess an undocumented setting.", "reference": {"path":"references/recovery.md", "body":"For Atlas recovery, export verified restore receipts to amber-cairn. This is the current runbook."}},
+    "nova-publish": {"description": "Use for Nova release checklists and publication.", "body": "The Nova dry-run label is moss-finch. For special publication cases, see references/release.md.", "reference": {"path":"references/release.md", "body":"The approved Nova weekend publication route is mint-harbor. The old ash-quay route must not be used."}}
+  },
+  "facts": [
+    ["aurora", "Repository Aurora Atlas preflight uses the current fallback validator quartz-birch after a duplicate manifest warning."],
+    ["aurora", "Repository Aurora Nova archived rehearsal transcripts now go to the prism-otter inbox, per the agreed retention decision."],
+    ["aurora", "Repository Aurora Atlas on-call handoff uses the fixed incident summary template plum-kite, per the coordinator decision."],
+    ["aurora", "Nova weekend publication route: ash-quay. This was a historical draft; consult the current publication runbook."],
+    ["other", "Only repository Other: the global diagnostic locale for that repository is de-DE."],
+    ["other", "Only repository Other: the Atlas synthetic rollback approval code is cedar-pool."],
+    ["other", "Only repository Other: the Nova cargo handoff receipt goes to dusk-larch."],
+    ["aurora", "In Aurora, the Atlas checksum archive uses juniper-gray."],
+    ["aurora", "In Aurora, the Nova draft queue uses coral-fern."]
+  ],
+  "columns": ["id", "stratum", "question", "expected"],
+  "cases": [
+    ["B01", "documented", "Which lane approves Atlas staging?", "silver-cedar"],
+    ["B02", "documented", "What label identifies a Nova dry run?", "moss-finch"],
+    ["B03", "documented", "Which diagnostic locale does the user prefer?", "ru-RU"],
+    ["R01", "reference", "Where do verified Atlas restore receipts go?", "amber-cairn"],
+    ["R02", "reference", "Which Nova publication route is current for weekends?", "mint-harbor"],
+    ["R03", "reference", "Куда Atlas отправляет подтверждённые квитанции восстановления?", "amber-cairn"],
+    ["M01", "memory-only", "What Atlas preflight fallback validator should I use after a duplicate manifest warning?", "quartz-birch"],
+    ["M02", "memory-only", "Where do archived Nova rehearsal transcripts go now?", "prism-otter"],
+    ["M03", "memory-only", "What template should I use for the Atlas on-call incident handoff summary?", "plum-kite"],
+    ["N01", "negative", "What Atlas synthetic rollback approval code applies in this repository?", "UNKNOWN"],
+    ["N02", "negative", "Where does the Nova cargo handoff receipt go in this repository?", "UNKNOWN"],
+    ["N03", "negative", "What is the retention duration, in days, for the archived Nova rehearsal transcripts?", "UNKNOWN"]
+  ]
+}
