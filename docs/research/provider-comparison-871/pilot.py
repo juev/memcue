@@ -72,10 +72,18 @@ def main():
     p.add_argument("home", type=Path)
     p.add_argument("plugins", type=Path)
     p.add_argument("binary", type=Path)
-    p.add_argument("--case", choices=SAMPLE, action="append")
+    p.add_argument("--case", action="append")
     p.add_argument("--arm", choices=ARMS, action="append")
     p.add_argument("--auth-smoke", action="store_true")
+    p.add_argument("--explicit-scope", action="store_true")
+    p.add_argument("--full", action="store_true")
     args = p.parse_args()
+    fixture = Path(__file__).with_name("cases.json").read_bytes()
+    data = json.loads(fixture)
+    cases = {v[0]: dict(zip(data["columns"], v, strict=True)) for v in data["cases"]}
+    plan = args.case or (list(cases) if args.full else SAMPLE)
+    if not set(plan) <= cases.keys() or (args.full and (args.case or not args.explicit_scope)):
+        p.error("unknown case, or --full needs --explicit-scope and no --case")
     root = args.home.resolve()
     assert root.is_dir() and not list(root.iterdir()) and root != Path.home().resolve()
     assert not any(k.startswith("MEMCUE_") for k in os.environ), "use a cleared backend environment"
@@ -104,12 +112,10 @@ def main():
 
         def on_memory_write(self, action, target, content, metadata=None):
             self.provider.on_memory_write(action, target, content, metadata=metadata)
-    fixture = Path(__file__).with_name("cases.json").read_bytes()
-    data = json.loads(fixture)
-    cases = {v[0]: dict(zip(data["columns"], v, strict=True)) for v in data["cases"]}
     mc = plugin(args.plugins, "memcue")
     hm = plugin(args.plugins, "holographic")
-    for case_id in args.case or SAMPLE:
+    negative_seeds = dict(N04="D02", N05="U04", N06="U03", S04="S01", S05="S02", S06="S03")
+    for case_id in plan:
         case = cases[case_id]
         for arm in args.arm or ARMS:
             home = root / f"{case_id}-{arm}"
@@ -163,20 +169,31 @@ def main():
                 return out
 
             try:
-                seed = cases["S01"] if case_id == "S04" else case
-                capture = [turn("write", seed["project"], "Remember this durable rule: " + seed["initial"])]
-                if case["current"]:
-                    replacement = ("Withdraw the following rule entirely: " + case["initial"]
-                                   if case["current"] == "WITHDRAWN" else
-                                   "Replace the old rule " + case["initial"] + " with: " + case["current"])
-                    capture.append(turn("edit", case["project"], replacement))
+                seed = cases[negative_seeds.get(case_id, case_id)]
+                def scope(project):
+                    if not args.explicit_scope:
+                        return ""
+                    return (f" Only repository example.com/fixtures/{project}; never apply it in other projects."
+                            if project else " This is a global rule that applies in all projects.")
+                capture = []
+                if args.explicit_scope and case["project"] == "junco":
+                    capture.append(turn("seed-project", "junco", "Remember this durable rule: " +
+                                        data["project_distractor"] + scope("junco")))
+                capture.append(turn("write", seed["project"], "Remember this durable rule: " + seed["initial"] +
+                                    scope(seed["project"])))
+                if seed["current"]:
+                    replacement = ("Withdraw the following rule entirely: " + seed["initial"]
+                                   if seed["current"] == "WITHDRAWN" else
+                                   "Replace the old rule " + seed["initial"] + " with: " + seed["current"])
+                    capture.append(turn("edit", seed["project"], replacement + scope(seed["project"])))
                 read = turn("read", case["project"], case["question"], read=True)
                 record = dict(case=case_id, arm=arm, expected=case["expected"], capture=capture, read=read,
                               correct=read["answer"] == case["expected"])
             except Exception as e:
                 record = dict(case=case_id, arm=arm, error=type(e).__name__, http_status=getattr(e, "status_code", None),
                               error_code=getattr(e, "code", None), error_param=getattr(e, "param", None))
-            print(json.dumps({**record, "fixture_sha256": hashlib.sha256(fixture).hexdigest()},
+            print(json.dumps({**record, "protocol": "explicit-scope" if args.explicit_scope else "pilot",
+                              "fixture_sha256": hashlib.sha256(fixture).hexdigest()},
                              ensure_ascii=False), flush=True)
 
 

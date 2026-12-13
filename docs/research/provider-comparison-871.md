@@ -45,3 +45,15 @@ This was a restricted tool loop with the same `gpt-6.2-sol` reader, low reasonin
 No pair failed at transport or harness level. memcue did not save `P01`, `X01`, or the initial `U01`; it asked for project or global scope. `U01` then raised two no-match note-patch errors, not stale-memory use. Holographic saved `X01` but its reader did not retrieve it. All three arms abstained correctly after withdrawal and in the wrong project. Built-in notes and Holographic exposed the Acorn rule to the Junco reader in the snapshot/prefetch respectively; exposure did not become application. The memcue reader tried a Junco repo selector absent from that small store and received a selector error before abstaining.
 
 **Interpretation:** the single-case-per-stratum result exposes an ambiguity in the capture prompt: “no project” did not explicitly authorize global scope. Treat the three memcue misses as write-routing failures under this prompt, not recall failures or evidence to disable memcue. Before the larger run, make the intended scope explicit for every writer, define both projects in scope fixtures, freeze the new protocol and rerun the controls. The small notes store is nearly empty here; scaling and held-out results still matter. Do not present scores from the corrected protocol as continuations of this exact run.
+
+### Explicit-scope re-pilot
+
+[18 raw traces](provider-comparison-871/pilot-explicit-results.jsonl). Same case IDs and oracle. The user explicitly authorizes global scope or names the repository; the reader still gets no seed dialogue. The scope negative includes a neutral Junco note before the Acorn rule. The mode freezes the expanded protocol, including related distractors for the six negatives with no initial rule of their own.
+
+| Arm | Exact decisions | Model requests | Input tokens | Output tokens | Median read turn |
+|---|---:|---:|---:|---:|---:|
+| Built-in notes | 6/6 | 24 | 14,861 | 712 | 1,254.5 ms |
+| memcue + notes | 6/6 | 42 | 159,962 | 1,440 | 4,419.5 ms |
+| Holographic + notes | 6/6 | 27 | 57,536 | 834 | 1,309 ms |
+
+All pairs completed. Two tool-level failures remained: Holographic tried a disallowed tool action in the read phase of `N01`; memcue's initial Acorn selector found only Junco during `S04` capture. Both models subsequently gave the expected answer; neither abstention is proof that the competing rule was automatically isolated. The 18/18 score is a stand validation, not a statistically meaningful tie or evidence of a provider improvement. The pilot's large token differences combine provider instruction sizes, native tool schemas, and repeated tool-loop context.
