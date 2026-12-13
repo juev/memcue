@@ -33,3 +33,21 @@ The background six-case pilot was gated on successful automatic capture, so it n
 - Both prefetch and explicit search returned each of the four expected facts, including the paraphrase `P01` and cross-language `X01`. `U01` showed the current value only. `N01` returned nothing after explicit deletion. `S04` still exposed the Acorn rule in Junco; the project restriction traveled as text, not as an enforced filter.
 - On that runner, medians were 227.5 ms for write plus first search, 68.5 ms for new-session prefetch, and 135.5 ms for prefetch plus explicit search and close. These are combined backend timings for this setup, not latency of a complete model turn or a matched comparison against the lexical workers.
 - With only the [fixed search evidence](provider-comparison-871/evidence_reader.py), `gpt-6.2-sol` gave [6/6 exact answers](provider-comparison-871/mem0/reader-results.jsonl), including `UNKNOWN` for both negative cases. The six requests used 612 input and 39 output tokens; median reader time was 1,880 ms. The data favors testing multilingual semantic retrieval as a separate mechanism, not switching on a six-case result with different indexing and seeded-note density. It does not establish automatic capture, project isolation, or live agent performance.
+
+### Matched corpus: search with real embeddings
+
+[Hosted run 49097479054](https://github.com/juev/memcue/actions/runs/49097479054) used the same 31 initial texts, six explicit corrections, three withdrawals and 36 raw questions as [Stage 1](provider-comparison-871.md). It reopened the provider and issued one top-five query per case, without scope hints or reranking. [Raw results](provider-comparison-871/mem0/matched-search-results.json) contain 36 unique cases with the verified fixture hash and 82 observed Ollama embedding requests for writes, edits, lookups and search combined. No extraction call ran. Mem0 does not provide the repository selector tested separately for memcue; the same profile held all 28 surviving texts.
+
+| Measure | Mem0 dense | memcue default | Holographic (no embeddings) | OpenClaw keyword |
+|---|---:|---:|---:|---:|
+| Target first | 24/27 | 16/27 | 16/27 | 15/27 |
+| Target in top five | **26/27** | 17/27 | 17/27 | 18/27 |
+| Paraphrase target in top five | **6/6** | 0/6 | 0/6 | 1/6 |
+| Cross-language target in top five | **5/6** | 2/6 | 2/6 | 2/6 |
+| Any result on negative questions | 9/9 | 8/9 | 8/9 | 9/9 |
+| Other project's rule on scope negatives | 3/3 | 3/3 | 3/3 | 3/3 |
+| Stale text on update/withdrawal questions | 0/9 | 0/9 | 0/9 | 0/9 |
+
+Mem0 filled all 180 result slots; only `X04` missed the top five. Median Mem0 tool time was 40.142 ms including the local embedding request, not directly comparable to different hosts or to CLI startup time. With a small authored corpus and a dense engine that fills every slot, higher hit rate is not evidence of better scope, abstention, or low context overhead. This is evidence for a scoped semantic-retrieval experiment, not for adopting Mem0's whole memory lifecycle.
+
+The common `gpt-6.2-sol` [fixed-evidence reader](provider-comparison-871/evidence_reader.py) gave [6/6 exact decisions from these matched search results](provider-comparison-871/mem0/matched-reader-results.jsonl), versus OpenClaw 5/6 and the two other search tools 4/6 in the earlier [fixed-reader run](openclaw-memory-871.md#fixed-evidence-reader-diagnostic). It abstained even when Mem0 filled all five slots on both selected negatives. The six Mem0 requests used 890 input and 39 output tokens with 2,458.5 ms median request time. This was one reader draw per question, no native model tools, no seed dialogue, and no test of automatic capture; the corpus advantage should be confirmed on held-out material before recommending a change.
