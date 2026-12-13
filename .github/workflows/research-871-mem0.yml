@@ -49,7 +49,7 @@ jobs:
           curl -qfSs --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:11434/api/version
           "$oc" pull qwen2.5:1.5b-instruct-q4_K_M
           "$oc" pull qwen3-embedding:0.6b-q8_0
-          MEM0_TEST_EXPLICIT=1 bash ./run.sh local "$GITHUB_WORKSPACE/docs/research/provider-comparison-871/cases.json" > "$RUNNER_TEMP/mem0-results/explicit.json"
+          MEM0_TEST_EXPLICIT=matched bash ./run.sh local "$GITHUB_WORKSPACE/docs/research/provider-comparison-871/cases.json" > "$RUNNER_TEMP/mem0-results/matched.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ always() }}
         with:

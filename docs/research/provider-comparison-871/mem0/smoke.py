@@ -104,6 +104,58 @@ def configure(p, base):
     }, PROFILE)
 
 
+def matched_search(provider, fixture):
+    data = json.loads(fixture)
+    cases = [dict(zip(data['columns'], row, strict=True)) for row in data['cases']]
+
+    def tool(p, name, **args):
+        result = json.loads(p.handle_tool_call('mem0_' + name, args))
+        assert 'error' not in result, result
+        return result
+
+    configure(provider, PROFILE)
+    provider.initialize('seed')
+    assert provider._backend is not None
+    try:
+        tool(provider, 'add', content=data['project_distractor'])
+        for c in cases:
+            if c['initial']:
+                tool(provider, 'add', content=c['initial'])
+        for c in cases:
+            if not c['current']:
+                continue
+            matches = tool(provider, 'search', query=c['initial'], top_k=5)['results']
+            fact_id = next(x['id'] for x in matches if x['memory'] == c['initial'])
+            if c['current'] == 'WITHDRAWN':
+                tool(provider, 'delete', memory_id=fact_id)
+            else:
+                tool(provider, 'update', memory_id=fact_id, text=c['current'])
+    finally:
+        provider.shutdown()
+
+    reader = type(provider)()
+    reader.initialize('read')
+    rows = []
+    try:
+        for c in cases:
+            start = monotonic()
+            facts = [r['memory'] for r in tool(reader, 'search', query=c['question'], top_k=5).get('results', [])]
+            assert len(facts) <= 5
+            rank = next((i for i, value in enumerate(facts, 1) if c['expected'] != 'UNKNOWN' and
+                         value == (c['current'] or c['initial'])), None)
+            rows.append(dict(case=c['id'], stratum=c['stratum'], expected=c['expected'], search=facts, rank=rank,
+                             stale=bool(c['current'] and c['initial'] in facts), ms=round(1000 * (monotonic() - start), 3),
+                             wrong_project=c['project'] == 'junco' and any(a['initial'] in facts
+                                                                         for a in cases if a['project'] == 'acorn')))
+    finally:
+        reader.shutdown()
+    assert len(rows) == len({r['case'] for r in rows}) == 36
+    assert rows[0]['rank'] == 1
+    assert '/api/chat' not in CALLS
+    print(json.dumps({'fixture_sha256': hashlib.sha256(fixture).hexdigest(), 'mode': 'matched-explicit',
+                      'embedding_calls': CALLS.count('/api/embed'), 'rows': rows}, ensure_ascii=False, indent=2))
+
+
 def capture_pilot(provider, fixture, *, explicit):
     data = json.loads(fixture)
     cases = {row[0]: dict(zip(data['columns'], row, strict=True)) for row in data['cases']}
@@ -177,7 +229,10 @@ def run():
     check_pins()
     p = load_memory_provider('mem0', register_skills=False)
     if len(sys.argv) == 3:
-        return capture_pilot(p, Path(sys.argv[2]).read_bytes(), explicit=os.getenv('MEM0_TEST_EXPLICIT') == '1')
+        fixture = Path(sys.argv[2]).read_bytes()
+        if os.getenv('MEM0_TEST_EXPLICIT') == 'matched':
+            return matched_search(p, fixture)
+        return capture_pilot(p, fixture, explicit=os.getenv('MEM0_TEST_EXPLICIT') == '1')
     configure(p, PROFILE)
     assert p.is_available()
     p.initialize('write')
